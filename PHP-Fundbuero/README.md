@@ -11,14 +11,16 @@ Du speicherst einen fiktiven Gegenstand über ein Formular, liest ihn als JSON u
 
 ## Vorhandenes Fundbüro weiterverwenden
 
-Wenn das PHP-Fundbüro aus DB2 bereits unter Port `8105` läuft, kopiere [funde-api.php](html/funde-api.php) in den vorhandenen Ordner `/srv/docker/PHP-Fundbuero/html`. Damit kannst du direkt zum Funktionstest springen.
+Wenn das PHP-Fundbüro aus DB2 bereits unter Port `8105` läuft, kopiere nur [funde-api.php](html/funde-api.php) in den vorhandenen Ordner `/srv/docker/PHP-Fundbuero/html`. Der Endpunkt übernimmt die Verbindung aus der bestehenden Anwendung. Verwende für phpMyAdmin weiterhin das bisherige Konto. Damit kannst du direkt zum Funktionstest springen.
 
 ## Fundbüro einrichten
 
 1. Richte auf der Debian-VM bei Bedarf die [SMB-Freigabe](https://github.com/stoykow/db2/blob/main/00-anleitung-debian-docker-portainer.md#smb-freigabe-einrichten) ein.
-2. Lege mit [stack.yaml](stack.yaml) in Portainer einen Stack namens `php-fundbuero` an. Hinterlege unter **Environment variables** ein eigenes Passwort in `FUNDBUERO_DB_PASSWORT`. [Variablenvorlage](.env.example)
+2. Lege für eine neue Installation in Portainer den Stack `php-fundbuero` mit [stack.yaml](stack.yaml) an. Trage unter **Environment variables** `DBP_LAB_BENUTZER` und `DBP_LAB_PASSWORT` ein. Die Variablen gelten für PHP und MariaDB. [Zentrale Zugangsdaten](../zugangsdaten.md) · [Variablenvorlage](../.env.example)
 3. Starte den Stack. Kopiere die Ordner [html](html) und [config](config) nach `\\docker.local\docker\PHP-Fundbuero`. Auf Debian liegen sie unter `/srv/docker/PHP-Fundbuero/html` und `/srv/docker/PHP-Fundbuero/config`.
-4. Öffne `http://docker.local:8105/`. Für die Datenbankansicht erreichst du phpMyAdmin unter `http://docker.local:8106/`. Verwende dort `fundbuero_app` und dein Übungspasswort.
+4. Öffne `http://docker.local:8105/`. Für die Datenbankansicht erreichst du phpMyAdmin unter `http://docker.local:8106/`. Melde dich dort mit `docker` und dem eingetragenen Übungspasswort an. Wenn du `DBP_LAB_BENUTZER` geändert hast, nutze den gewählten Namen.
+
+MariaDB legt dieses Konto beim ersten Start mit leerem Datenvolume an. Für einen laufenden Stack nutze den vorhandenen Zugang und die bestehende Konfiguration.
 
 ## Funktionstest
 

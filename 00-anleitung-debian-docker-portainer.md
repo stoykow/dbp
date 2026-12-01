@@ -20,6 +20,12 @@ Die DB2-Warenwirtschaft verwendet Port `8110`. Bei einem schon eingerichteten St
 
 Für Hyper-V, Debian, Docker und Portainer kannst du die DB2-Gesamtanleitung verwenden. Folge ihr bis zur eingerichteten Portainer-Oberfläche und wechsle dann zur DBP-Inventar-Anleitung. Für das PHP-Fundbüro findest du im selben DB2-Dokument die SMB-Freigabe. [DB2-Gesamtanleitung](https://github.com/stoykow/db2/blob/main/00-anleitung-debian-docker-portainer.md) · [SMB-Freigabe](https://github.com/stoykow/db2/blob/main/00-anleitung-debian-docker-portainer.md#smb-freigabe-einrichten)
 
+Verwende bei einem vollständigen Neuaufbau für Debian und die Portainer-Ersteinrichtung den Benutzer `docker`. In den DB2-Beispielen ersetzt du `kurs` durch deinen tatsächlichen Debian-Benutzer. Richte das Samba-Konto für denselben Benutzer ein und passe `valid users` sowie `admin users` im Freigabeblock an. Verwende für vorhandene Systeme die bereits eingerichteten Konten. [DBP-Zugangsdaten](zugangsdaten.md)
+
+## SMB-Freigabe verwenden
+
+Auf dem Windows-Host öffnest du die Samba-Freigabe der Docker-VM über `\\docker.local\docker`. In einer neuen DBP-VM meldest du dich als `docker\docker` an. Die Freigabe führt zum Verzeichnis `/srv/docker` auf Debian. Von dort können die Stacks die Projektdateien verwenden. [SMB-Freigabe in der DB2-Gesamtanleitung](https://github.com/stoykow/db2/blob/main/00-anleitung-debian-docker-portainer.md#smb-freigabe-einrichten)
+
 ## Quellen und Hilfsmittel
 
 - Die öffentlich vorgesehene DB2-Gesamtanleitung für die Basis-VM.

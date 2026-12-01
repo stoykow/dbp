@@ -6,8 +6,8 @@ services:
       MARIADB_RANDOM_ROOT_PASSWORD: "1"
       MARIADB_ROOT_HOST: localhost
       MARIADB_DATABASE: dbp
-      MARIADB_USER: dbp_kurs
-      MARIADB_PASSWORD: "${DBP_DB_PASSWORT:?DBP_DB_PASSWORT fehlt}"
+      MARIADB_USER: "${DBP_LAB_BENUTZER:-docker}"
+      MARIADB_PASSWORD: "${DBP_LAB_PASSWORT:?DBP_LAB_PASSWORT fehlt}"
     volumes:
       - mariadb_daten:/var/lib/mysql
     healthcheck:

@@ -1,4 +1,4 @@
--- MariaDB 11.8. In phpMyAdmin als dbp_kurs in die Datenbank dbp importieren.
+-- MariaDB 11.8. In phpMyAdmin mit dem Übungskonto in die Datenbank dbp importieren.
 -- Ein erneuter Import ergänzt fehlende Beispieldatensätze und behält vorhandene Zeilen.
 USE dbp;
 

@@ -3,8 +3,8 @@ services:
     image: mongo:8.0
     restart: unless-stopped
     environment:
-      MONGO_INITDB_ROOT_USERNAME: dbp_admin
-      MONGO_INITDB_ROOT_PASSWORD: "${DBP_MONGO_PASSWORT:?DBP_MONGO_PASSWORT fehlt}"
+      MONGO_INITDB_ROOT_USERNAME: "${DBP_LAB_BENUTZER:-docker}"
+      MONGO_INITDB_ROOT_PASSWORD: "${DBP_LAB_PASSWORT:?DBP_LAB_PASSWORT fehlt}"
     volumes:
       - mongo_daten:/data/db
 

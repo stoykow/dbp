@@ -6,7 +6,9 @@ Praxisunterlagen für Fachinformatikerinnen und Fachinformatiker der Fachrichtun
 
 1. Lade das Repository über **Code → Download ZIP** herunter und entpacke es.
 2. Nutze deine vorhandene Debian-Docker-VM mit Portainer. Falls du die VM neu einrichten musst, beginne mit der [Laboranleitung für die Docker-VM](00-anleitung-debian-docker-portainer.md).
-3. Starte zuerst das [Inventar in MariaDB](Inventar/README.md). Für PHP und MongoDB stehen eigene Stacks bereit.
+3. Nutze die [zentralen DBP-Zugangsdaten](zugangsdaten.md) und starte das [Inventar in MariaDB](Inventar/README.md). Für PHP und MongoDB stehen eigene Stacks bereit.
+
+Für die relationale SQL-Praxis kannst du auch [MariaDB und HeidiSQL in einer Windows-VM](windows-vm/00-anleitung-windows-vm-mariadb-heidisql.md) installieren. Das Handout enthält einen optionalen SMB-Transferordner für SQL- und CSV-Dateien.
 
 | Übung | Inhalt | Zugang im Labor |
 | --- | --- | --- |

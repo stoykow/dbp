@@ -1,4 +1,4 @@
--- In MariaDB als dbp_kurs nach 01-inventar.sql ausführen.
+-- In MariaDB mit dem Übungskonto nach 01-inventar.sql ausführen.
 USE dbp;
 
 CREATE TABLE IF NOT EXISTS geraet_audit (

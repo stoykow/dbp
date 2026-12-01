@@ -1,5 +1,5 @@
 # Portainer: Stacks > Add stack > Web editor, Name: php-fundbuero.
-# Trage unten die Variable FUNDBUERO_DB_PASSWORT mit eigenem Passwort ein.
+# Verwende die zentralen Variablen aus der .env.example im Repository-Stamm.
 
 services:
   web:
@@ -14,8 +14,8 @@ services:
     environment:
       DB_HOST: db
       DB_NAME: fundbuero
-      DB_USER: fundbuero_app
-      DB_PASSWORD: "${FUNDBUERO_DB_PASSWORT:?Datenbankpasswort fehlt}"
+      DB_USER: "${DBP_LAB_BENUTZER:-docker}"
+      DB_PASSWORD: "${DBP_LAB_PASSWORT:?DBP_LAB_PASSWORT fehlt}"
     volumes:
       # Die Quellordner werden auf der VM beim Start angelegt.
       - type: bind
@@ -48,8 +48,8 @@ services:
       MARIADB_RANDOM_ROOT_PASSWORD: "1"
       MARIADB_ROOT_HOST: localhost
       MARIADB_DATABASE: fundbuero
-      MARIADB_USER: fundbuero_app
-      MARIADB_PASSWORD: "${FUNDBUERO_DB_PASSWORT:?Datenbankpasswort fehlt}"
+      MARIADB_USER: "${DBP_LAB_BENUTZER:-docker}"
+      MARIADB_PASSWORD: "${DBP_LAB_PASSWORT:?DBP_LAB_PASSWORT fehlt}"
     volumes:
       - fundbuero_daten:/var/lib/mysql
     healthcheck:
