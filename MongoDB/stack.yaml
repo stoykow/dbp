@@ -1,0 +1,12 @@
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: dbp_admin
+      MONGO_INITDB_ROOT_PASSWORD: "${DBP_MONGO_PASSWORT:?DBP_MONGO_PASSWORT fehlt}"
+    volumes:
+      - mongo_daten:/data/db
+
+volumes:
+  mongo_daten:

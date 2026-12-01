@@ -1,0 +1,9 @@
+# Lokale Zugangsdaten und Sicherungen
+.env
+.env.*
+!.env.example
+/backups/
+*.backup.sql
+
+# Interne Hinweise für die Pflege des Veröffentlichungsordners
+/AGENTS.md
