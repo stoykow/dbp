@@ -88,6 +88,15 @@ Avahi veröffentlicht den Debian-Namen `dbp-docker.local` im lokalen Netz.
 ssh docker@dbp-docker.local
 ```
 
+Beim ersten Verbindungsaufbau zeigt SSH den Fingerabdruck der VM an. Prüfe ihn an der Debian-Konsole in Hyper-V mit `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Wenn die Fingerabdrücke übereinstimmen, tippe **`yes`** vollständig ein und drücke **Enter**.
+
+```text
+The authenticity of host 'dbp-docker.local (...)' can't be established.
+ED25519 key fingerprint is SHA256:...
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+```
+
 Melde dich mit deinem Debian-Passwort an. Wenn dein Debian-Benutzer anders heißt, ersetze `docker` im Befehl. Prüfe nach der Anmeldung mit `hostname`, ob `dbp-docker` ausgegeben wird.
 
 Falls Windows den Namen `dbp-docker.local` nicht auflösen kann, zeige die IPv4-Adresse an der Debian-Konsole mit `ip -4 -br addr` an. Verwende die IPv4-Adresse des VM-Netzadapters anstelle von `dbp-docker.local`. Falls die Verbindung abgelehnt wird, prüfe an der Debian-Konsole mit `systemctl status ssh`, ob der SSH-Dienst läuft.
