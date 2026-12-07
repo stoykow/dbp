@@ -44,7 +44,10 @@ Lade auf dem Windows-Host das **Debian-13-netinst-ISO für amd64** von der [Debi
 3. Lass bei einer Neuinstallation das **Root-Passwort leer** und lege das normale Konto **docker** an. Verwende die [DBP-Laborzugangsdaten](zugangsdaten.md) für deine isolierte Übungs-VM. Debian richtet so die Verwaltung über `sudo` für das erste Konto ein.
 4. Wähle die geführte Partitionierung auf der neu angelegten **virtuellen Festplatte** und „Alle Dateien auf eine Partition“. Bestätige das Schreiben der Änderungen.
 5. Wähle einen Debian-Spiegelserver. Lass das Proxy-Feld leer, sofern kein Proxy vorgegeben ist.
-6. Lass bei der Softwareauswahl nur **Standard-Systemwerkzeuge** markiert. Die Desktop-Umgebung und die Serverrollen kannst du abwählen.
+6. Wähle **SSH server** und **Standard-Systemwerkzeuge** aus. Entferne die Haken bei **Debian desktop environment**, **web server** und den übrigen Optionen. Der Installer richtet den SSH-Server direkt ein.
+
+   ![Debian-Softwareauswahl mit Haken bei SSH server und Standard-Systemwerkzeuge](assets/debian-softwareauswahl-ssh.png)
+
 7. Starte Debian neu und melde dich mit **docker** an. Wenn der Installer wieder erscheint, entferne die ISO aus dem virtuellen DVD-Laufwerk.
 
 Auf der **Debian-Konsole** prüfen:
@@ -68,17 +71,16 @@ exit
 
 Anschließend vollständig abmelden und als normales Konto neu anmelden. Erst weitergehen, wenn `sudo whoami` funktioniert.
 
-### Grundwerkzeuge und Zugriff vom Host
+### Avahi installieren und per SSH verbinden
 
-Auf Debian:
+Aktualisiere auf der **Debian-Konsole in Hyper-V** zuerst die Paketlisten. Installiere dann als erstes zusätzliches Paket Avahi.
 
 ```bash
 sudo apt update
-sudo apt install -y ca-certificates curl nano avahi-daemon
-sudo apt install -y openssh-server
+sudo apt install -y avahi-daemon
 ```
 
-Avahi veröffentlicht den Debian-Namen `dbp-docker.local` im lokalen Netz. OpenSSH ermöglicht die Anmeldung an der VM von Windows aus.
+Avahi veröffentlicht den Debian-Namen `dbp-docker.local` im lokalen Netz.
 
 Öffne auf dem Windows-Host die **Eingabeaufforderung**. Drücke **Windows-Taste + R**, gib `cmd` ein und bestätige mit **Enter**. Verbinde dich mit der VM:
 
@@ -86,11 +88,19 @@ Avahi veröffentlicht den Debian-Namen `dbp-docker.local` im lokalen Netz. OpenS
 ssh docker@dbp-docker.local
 ```
 
-Melde dich mit deinem Debian-Passwort an. Wenn dein Debian-Benutzer anders heißt, ersetze `docker` im Befehl. Sobald du angemeldet bist, kannst du die folgenden Debian-Befehle direkt in die SSH-Sitzung im selben Fenster kopieren.
+Melde dich mit deinem Debian-Passwort an. Wenn dein Debian-Benutzer anders heißt, ersetze `docker` im Befehl. Prüfe nach der Anmeldung mit `hostname`, ob `dbp-docker` ausgegeben wird.
+
+Falls Windows den Namen `dbp-docker.local` nicht auflösen kann, zeige die IPv4-Adresse an der Debian-Konsole mit `ip -4 -br addr` an. Verwende die IPv4-Adresse des VM-Netzadapters anstelle von `dbp-docker.local`. Falls die Verbindung abgelehnt wird, prüfe an der Debian-Konsole mit `systemctl status ssh`, ob der SSH-Dienst läuft.
 
 ## Docker Engine installieren
 
-Die Schritte verwenden die offizielle Docker-Paketquelle für die neu eingerichtete Debian-VM. Führe die Blöcke auf **Debian** der Reihe nach aus.
+Führe die folgenden Befehle in deiner geöffneten **SSH-Sitzung** aus. Installiere die Werkzeuge, die du für die Docker-Paketquelle und die weiteren Schritte brauchst.
+
+```bash
+sudo apt install -y ca-certificates curl nano
+```
+
+Richte anschließend die offizielle Docker-Paketquelle ein.
 
 ```bash
 sudo install -m 0755 -d /etc/apt/keyrings
@@ -339,8 +349,8 @@ Wenn du eine bestehende VM ausschließlich als DBP-Labor weiterverwendest, kanns
 ## Quellen und Hilfsmittel
 
 - Vorlage ist die [DB2-Gesamtanleitung](https://github.com/stoykow/db2/blob/main/00-anleitung-debian-docker-portainer.md) auf Basis der ITSL-Laboranleitung.
-- [Debian-Installationshandbuch](https://www.debian.org/releases/trixie/amd64/), [Docker Engine auf Debian](https://docs.docker.com/engine/install/debian/) und [Portainer CE auf Docker](https://docs.portainer.io/start/install-ce/server/docker/linux).
-- [Debian-Paket für den SSH-Server](https://packages.debian.org/trixie/openssh-server).
+- [Debian-Installationshandbuch zur Softwareauswahl](https://www.debian.org/releases/trixie/amd64/ch06s03.de.html#pkgsel), [Docker Engine auf Debian](https://docs.docker.com/engine/install/debian/) und [Portainer CE auf Docker](https://docs.portainer.io/start/install-ce/server/docker/linux).
+- [Debian-Paket für den SSH-Server](https://packages.debian.org/trixie/openssh-server) und [Debian-Dokumentation zu Avahi](https://manpages.debian.org/trixie/avahi-daemon/avahi-daemon.conf.5.en.html).
 - [Portainer-Webeditor](https://docs.portainer.io/user/docker/stacks/add) und [Zeitüberschreitung bei der Portainer-Ersteinrichtung](https://docs.portainer.io/faqs/installing/your-portainer-instance-has-timed-out-for-security-purposes-error-fix).
 - [MariaDB-Image und seine Variablen](https://mariadb.com/docs/server/server-management/automated-mariadb-deployment-and-administration/docker-and-mariadb/mariadb-server-docker-official-image-environment-variables) und [MariaDB-Healthcheck](https://mariadb.com/docs/server/server-management/automated-mariadb-deployment-and-administration/docker-and-mariadb/using-healthcheck-sh).
 - [phpMyAdmin-Installation und Docker](https://docs.phpmyadmin.net/en/latest/setup.html#installing-using-docker).
