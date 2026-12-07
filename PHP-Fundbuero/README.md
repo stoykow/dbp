@@ -15,17 +15,17 @@ Wenn das PHP-Fundbüro aus DB2 bereits unter Port `8105` läuft, kopiere nur [fu
 
 ## Fundbüro einrichten
 
-1. Richte auf der Debian-VM bei Bedarf die [SMB-Freigabe](https://github.com/stoykow/db2/blob/main/00-anleitung-debian-docker-portainer.md#smb-freigabe-einrichten) ein.
+1. Richte auf der Debian-VM bei Bedarf die [SMB-Freigabe](../00-anleitung-debian-docker-portainer.md#smb-freigabe-einrichten) ein.
 2. Lege für eine neue Installation in Portainer den Stack `php-fundbuero` mit [stack.yaml](stack.yaml) an. Trage unter **Environment variables** `DBP_LAB_BENUTZER` und `DBP_LAB_PASSWORT` ein. Die Variablen gelten für PHP und MariaDB. [Zentrale Zugangsdaten](../zugangsdaten.md) · [Variablenvorlage](../.env.example)
-3. Starte den Stack. Kopiere die Ordner [html](html) und [config](config) nach `\\docker.local\docker\PHP-Fundbuero`. Auf Debian liegen sie unter `/srv/docker/PHP-Fundbuero/html` und `/srv/docker/PHP-Fundbuero/config`.
-4. Öffne `http://docker.local:8105/`. Für die Datenbankansicht erreichst du phpMyAdmin unter `http://docker.local:8106/`. Melde dich dort mit `docker` und dem eingetragenen Übungspasswort an. Wenn du `DBP_LAB_BENUTZER` geändert hast, nutze den gewählten Namen.
+3. Starte den Stack. Kopiere die Ordner [html](html) und [config](config) nach `\\dbp-docker.local\docker\PHP-Fundbuero`. Auf Debian liegen sie unter `/srv/docker/PHP-Fundbuero/html` und `/srv/docker/PHP-Fundbuero/config`.
+4. Öffne `http://dbp-docker.local:8105/`. Für die Datenbankansicht erreichst du phpMyAdmin unter `http://dbp-docker.local:8106/`. Melde dich dort mit `docker` und dem eingetragenen Übungspasswort an. Wenn du `DBP_LAB_BENUTZER` geändert hast, nutze den gewählten Namen.
 
 MariaDB legt dieses Konto beim ersten Start mit leerem Datenvolume an. Für einen laufenden Stack nutze den vorhandenen Zugang und die bestehende Konfiguration.
 
 ## Funktionstest
 
-1. Öffne `http://docker.local:8105/basis03.php`. Erfasse als fiktiven Fund den Gegenstand „Adapter“ mit Fundort „Werkstatt“.
-2. Öffne `http://docker.local:8105/funde-api.php?fundort=Werkstatt`. Der JSON-Abruf enthält den Eintrag. Bei einem unbekannten Fundort ist die Liste leer.
+1. Öffne `http://dbp-docker.local:8105/basis03.php`. Erfasse als fiktiven Fund den Gegenstand „Adapter“ mit Fundort „Werkstatt“.
+2. Öffne `http://dbp-docker.local:8105/funde-api.php?fundort=Werkstatt`. Der JSON-Abruf enthält den Eintrag. Bei einem unbekannten Fundort ist die Liste leer.
 3. Arbeite im eigenen Stack oder in einer zugewiesenen Kurskopie weiter. [Aufgabe zur PHP-API und Browsersuche](02-nachmittagsaufgabe-php-und-http-api.md)
 
 ## Quellen und Hilfsmittel

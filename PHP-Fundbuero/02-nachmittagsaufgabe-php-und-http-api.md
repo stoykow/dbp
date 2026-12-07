@@ -12,8 +12,8 @@ toc: false
 
 Verwende das [vorbereitete PHP-Fundbüro](README.md). Es arbeitet mit der eigenen Fundbüro-Datenbank.
 
-1. Öffne `http://docker.local:8105/basis03.php` und erfasse zwei fiktive Funde mit unterschiedlichen Namen und Fundorten. Nutze für einen Fund den Namen „Adapter“ und den Fundort „Werkstatt“. Kontrolliere die Einträge in der HTML-Fundliste.
-2. Rufe `http://docker.local:8105/funde-api.php?fundort=Werkstatt` auf. Prüfe unter **Netzwerk** in den Browser-Entwicklerwerkzeugen die Methode, den HTTP-Status und den Antworttyp. Vergleiche die Antwort mit einem Aufruf ohne Filter.
+1. Öffne `http://dbp-docker.local:8105/basis03.php` und erfasse zwei fiktive Funde mit unterschiedlichen Namen und Fundorten. Nutze für einen Fund den Namen „Adapter“ und den Fundort „Werkstatt“. Kontrolliere die Einträge in der HTML-Fundliste.
+2. Rufe `http://dbp-docker.local:8105/funde-api.php?fundort=Werkstatt` auf. Prüfe unter **Netzwerk** in den Browser-Entwicklerwerkzeugen die Methode, den HTTP-Status und den Antworttyp. Vergleiche die Antwort mit einem Aufruf ohne Filter.
 3. Öffne [funde-api.php](html/funde-api.php) in deiner Kurskopie. Ersetze für einen zweiten Leseendpunkt den Standortfilter durch einen exakten Gegenstandsfilter. Speichere die geänderte Datei als `funde-nach-gegenstand.php` neben dem bestehenden Endpunkt. Passe Abfrageparameter, Fehlermeldung, Datenbankspalte und Bindungsnamen konsistent an.
 4. Teste `/funde-nach-gegenstand.php?gegenstand=Adapter` mit einem vorhandenen fiktiven Gegenstand sowie mit einem unbekannten Namen. Erwarte bei gültigen Anfragen jeweils HTTP 200 und einmal eine leere Liste. Im gemeinsamen Laborsystem schlägst du die Änderungen vor und prüfst die ausgeführte Kurskopie der Lernbegleitung.
 

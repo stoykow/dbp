@@ -4,6 +4,8 @@ Praxisunterlagen für Fachinformatikerinnen und Fachinformatiker der Fachrichtun
 
 ## Labor vorbereiten
 
+Die vollständige Anleitung für `dbp-docker` steht als [Markdown](00-anleitung-debian-docker-portainer.md), [PDF](00-anleitung-debian-docker-portainer.pdf) und [Word-Datei](00-anleitung-debian-docker-portainer.docx) bereit.
+
 1. Lade das Repository über **Code → Download ZIP** herunter und entpacke es.
 2. Nutze deine vorhandene Debian-Docker-VM mit Portainer. Falls du die VM neu einrichten musst, beginne mit der [Laboranleitung für die Docker-VM](00-anleitung-debian-docker-portainer.md).
 3. Nutze die [zentralen DBP-Zugangsdaten](zugangsdaten.md) und starte das [Inventar in MariaDB](Inventar/README.md). Für PHP und MongoDB stehen eigene Stacks bereit.
@@ -12,8 +14,8 @@ Für die relationale SQL-Praxis kannst du auch [MariaDB und HeidiSQL in einer Wi
 
 | Übung | Inhalt | Zugang im Labor |
 | --- | --- | --- |
-| [Inventar](Inventar/README.md) | JOINs, Views, Transaktionen, CSV-Import, Trigger und Wiederherstellung | phpMyAdmin unter `http://docker.local:8112/` |
-| [PHP-Fundbüro](PHP-Fundbuero/README.md) | Formulareingabe, Lese-API und Browsersuche | Webanwendung unter `http://docker.local:8105/` |
+| [Inventar](Inventar/README.md) | JOINs, Views, Transaktionen, CSV-Import, Trigger und Wiederherstellung | phpMyAdmin unter `http://dbp-docker.local:8112/` |
+| [PHP-Fundbüro](PHP-Fundbuero/README.md) | Formulareingabe, Lese-API und Browsersuche | Webanwendung unter `http://dbp-docker.local:8105/` |
 | [MongoDB](MongoDB/README.md) | Gerätezustände als Dokumente anlegen, abfragen und ändern | Container-Konsole in Portainer |
 
 ## Übungen nach Tagen

@@ -12,7 +12,7 @@ toc: false
 1. Öffne Portainer auf der [Docker-VM](../00-anleitung-debian-docker-portainer.md).
 2. Wähle **Stacks → Add stack → Web editor** und vergib den Namen `dbp`. Kopiere [stack.yaml](stack.yaml) in den Webeditor.
 3. Hinterlege unter **Environment variables** die zentralen [DBP-Laborzugänge](../zugangsdaten.md). `DBP_LAB_BENUTZER` hat den Standardwert `docker`. `DBP_LAB_PASSWORT` ist erforderlich. Bei einem abweichenden HTTP-Port setze `DBP_HTTP_PORT`. Die [Variablenvorlage für DBP](../.env.example) liegt im Repository-Stamm.
-4. Starte den Stack. Öffne `http://docker.local:8112/` oder die Adresse mit deinem zugewiesenen Port. Melde dich mit dem eingerichteten Übungskonto an.
+4. Starte den Stack. Öffne `http://dbp-docker.local:8112/` oder die Adresse mit deinem zugewiesenen Port. Melde dich mit dem eingerichteten Übungskonto an.
 5. Wähle links `dbp`. Importiere über den Reiter **Importieren** die Datei [01-inventar.sql](sql/01-inventar.sql) im SQL-Format.
 
 ```sql

@@ -4,12 +4,12 @@ Für neu eingerichtete, abgeschottete DBP-Übungs-VMs ist das Kurskonto **`docke
 
 | Zugang | Benutzerkonto im frischen DBP-Labor | Wo du dich anmeldest |
 | --- | --- | --- |
-| Debian und SSH | `docker` | Debian-Gast oder `ssh docker@docker.local` |
+| Debian und SSH | `docker` | Debian-Gast oder `ssh docker@dbp-docker.local` |
 | Portainer | `docker` | Im Assistenten als erstes Konto anlegen. [Portainer-Ersteinrichtung](https://docs.portainer.io/start/install-ce/server/setup) |
 | DBP-Inventar und Fundbüro | `docker` | phpMyAdmin an der Adresse des jeweiligen DBP-Stacks |
 | MongoDB | `docker` | In `mongosh` mit der Authentifizierungsdatenbank `admin` |
 | MariaDB in der Windows-VM | `docker` | In HeidiSQL zur Adresse `127.0.0.1:3306` |
-| Samba auf Debian | `docker` | `\\docker.local\docker`, sofern Debian mit diesem Konto eingerichtet wurde |
+| Samba auf Debian | `docker` | `\\dbp-docker.local\docker`, sofern Debian mit diesem Konto eingerichtet wurde |
 | SMB auf der Windows-VM | `docker` | `\\<IPv4-der-VM>\DBP-Transfer`, Anmeldung als `<Windows-Computername>\docker` |
 
 ## Werte in Portainer übernehmen

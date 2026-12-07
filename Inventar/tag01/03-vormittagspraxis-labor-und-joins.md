@@ -10,7 +10,7 @@ toc: false
 
 ## 1. Labor öffnen und den Datenstand prüfen
 
-Öffne die zugewiesene phpMyAdmin-Adresse, zum Beispiel `http://docker.local:8112/`. Melde dich mit dem Zugang aus dem Unterricht an. Wähle links die Datenbank `dbp` und öffne oben den Reiter **SQL**. Füge den Block ein und führe ihn aus.
+Öffne die zugewiesene phpMyAdmin-Adresse, zum Beispiel `http://dbp-docker.local:8112/`. Melde dich mit dem Zugang aus dem Unterricht an. Wähle links die Datenbank `dbp` und öffne oben den Reiter **SQL**. Füge den Block ein und führe ihn aus.
 
 ```sql
 SELECT DATABASE() AS datenbank;
