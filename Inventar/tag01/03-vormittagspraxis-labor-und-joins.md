@@ -1,7 +1,7 @@
 ---
 lang: de-DE
 title: "Laboreinstieg und geführte JOIN-Praxis"
-subtitle: "Vormittagshandout für Tag 01"
+subtitle: "Geführte SQL-Praxis für Tag 01"
 module: "Datenbanken und Programmieren"
 toc: false
 ---
@@ -86,11 +86,10 @@ LEFT JOIN geraet AS g ON g.standort_id = s.id
 ORDER BY s.id, g.inventarnummer;
 ```
 
-Kontrolle: Büro Süd ist sichtbar. Erkläre, warum Büro Nord zwei Zeilen hat. Bewahre deine Abfragen für den Nachmittag auf.
+Kontrolle: Büro Süd ist sichtbar. Erkläre, warum Büro Nord zwei Zeilen hat. Speichere deine Abfragen in `tag01-inventar.sql`.
 
 ## Quellen und Hilfsmittel
 
 - [DBP-Inventar für das Unterrichtslabor](../README.md).
 - [DBP-Inventar: Schema und Startdaten](../sql/01-inventar.sql).
-- [DBP-Labor](../README.md).
 - KI-gestützte Erstellung der geführten Übungen.
