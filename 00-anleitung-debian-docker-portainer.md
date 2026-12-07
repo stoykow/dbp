@@ -183,9 +183,11 @@ Das Volume `portainer_data` bewahrt Portainers Einstellungen auf. Über die loka
 
 ### Wenn die Ersteinrichtung abläuft
 
-Wenn Portainer beim Anlegen des Administratorkontos **„timed out for security purposes“** meldet, starte die Debian-VM neu. Portainer startet dabei automatisch wieder.
+Wenn auf der Seite **New Portainer Installation** die Meldung **„timed out for security purposes“** erscheint, ist das Zeitfenster für die Ersteinrichtung abgelaufen. Starte im DBP-Labor die Debian-VM neu. Portainer startet dabei automatisch wieder.
 
-1. Führe in der SSH-Sitzung oder in der Hyper-V-Konsole auf Debian aus:
+![Portainer meldet, dass das Zeitfenster für die Ersteinrichtung abgelaufen ist](assets/portainer-einrichtung-abgelaufen.png)
+
+1. Starte die Debian-VM in deiner SSH-Sitzung neu:
 
    ```bash
    sudo reboot
@@ -193,15 +195,25 @@ Wenn Portainer beim Anlegen des Administratorkontos **„timed out for security 
 
    Die VM startet neu. Dabei wird deine SSH-Verbindung getrennt.
 
-2. Warte etwa **eine Minute**. Verbinde dich dann in der **Windows-Eingabeaufforderung** erneut per SSH:
+2. Warte etwa **eine Minute**. Verbinde dich dann in der **Windows-Eingabeaufforderung** erneut per SSH und melde dich mit deinem Debian-Passwort an:
 
    ```cmd
    ssh docker@dbp-docker.local
    ```
 
-   Verwende deinen Debian-Benutzernamen, falls er anders lautet. Wenn du direkt in der Hyper-V-Konsole arbeitest, melde dich dort wieder an.
+   Verwende deinen Debian-Benutzernamen, falls er anders lautet.
 
-3. Lade im Browser **`https://dbp-docker.local:9443`** neu und wiederhole oben **Schritt 1 zur Ersteinrichtung**. Rufe den Setup-Token bei Bedarf erneut aus den Container-Logs ab. Falls das Administratorkonto bereits angelegt wurde, melde dich mit diesem Konto an.
+3. Lies in der neuen SSH-Sitzung den aktuellen Setup-Token aus den Portainer-Logs aus:
+
+   ```bash
+   sudo docker logs --tail 80 portainer
+   ```
+
+   Suche die neueste Zeile mit `setup_token=` und kopiere den Wert hinter dem Gleichheitszeichen.
+
+4. Lade im Browser **`https://dbp-docker.local:9443`** neu. Füge den aktuellen Token im Feld **Setup token** ein und schließe die Einrichtung des Administratorkontos `docker` innerhalb von fünf Minuten nach dem Portainer-Start ab. Falls Portainer bereits die Anmeldeseite zeigt, melde dich mit dem angelegten Administratorkonto an.
+
+[Portainer-Hilfe zur abgelaufenen Ersteinrichtung](https://docs.portainer.io/faqs/installing/your-portainer-instance-has-timed-out-for-security-purposes-error-fix) · [Portainer-Hilfe zum Setup-Token](https://docs.portainer.io/faqs/installing/setup-token)
 
 ## DBP-Stack in Portainer bereitstellen
 
