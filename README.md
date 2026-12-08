@@ -17,6 +17,11 @@ Für die relationale SQL-Praxis kannst du auch [MariaDB und HeidiSQL in einer Wi
 - [Nachmittagsauftrag zum Stack- und SMB-Test](Inventar/tag01/02-nachmittagsaufgabe-labor-und-joins.md)
 - [Geführter SQL-Einstieg mit SELECT und JOINs](Inventar/tag01/03-vormittagspraxis-labor-und-joins.md)
 
+## Tag 02 · Buchkatalog und Inventur
+
+- [Nachmittagsaufgabe zum FISI-Buchkatalog](Inventar/tag02/04-nachmittagsaufgabe-buchkatalog-fisi.md)
+- [SQL zum Neuaufbau des Buchkatalogs in `dbp`](Inventar/tag02/05-buchkatalog-neu-aufbauen.sql)
+
 Weitere Aufgaben erscheinen zum jeweiligen Unterrichtstag.
 
 Die Übungen sind für das eigene oder bereitgestellte Unterrichtslabor gedacht. Bei einem zugewiesenen Port oder Hostnamen gilt die Adresse aus dem Kurs. Verwende für die Übungen fiktive Daten.
