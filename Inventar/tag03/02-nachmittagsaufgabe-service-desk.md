@@ -1,0 +1,129 @@
+---
+lang: de-DE
+title: "Service Desk"
+subtitle: "Nachmittagsaufgabe für Tag 03"
+module: "Datenbanken und Programmieren"
+toc: true
+---
+
+# Einsatzliste für den Service Desk
+
+Die Frühschicht hat sechs Wartungsfälle erfasst. Du prüfst die Liste, pflegst einen eigenen Fall und legst einen kleinen Bestand an Ersatzteilen an. Am Ende übergibst du SQL und nachvollziehbare Ergebnisse.
+
+| Arbeitsphase | Dauer | Ergebnis |
+| --- | ---: | --- |
+| Datenmodell und Normalformen wiederholen | 45 Min. | Verbessertes Bestellmodell mit Schlüsseln |
+| Wartungsfälle filtern | 50 Min. | SQL-Abfragen und Trefferlisten |
+| Einen Wartungsfall erfassen und ändern | 45 Min. | Prüfprotokoll für INSERT, UPDATE und DELETE |
+| Pause | 15 Min. | |
+| Ersatzteile modellieren und erfassen | 60 Min. | Zwei verbundene Tabellen |
+| ROLLBACK und COMMIT erproben | 55 Min. | Vorher-, Zwischen- und Endstand |
+| Übergabe vorbereiten | 30 Min. | Dokumentation und SQL-Datei |
+
+## Start im Labor
+
+1. Öffne [phpMyAdmin](http://dbp-docker.local:8112/) auf der DBP-Docker-VM oder die zugewiesene Kursadresse. Melde dich mit Benutzer `docker` an. [DBP-Zugangsdaten](https://github.com/stoykow/dbp/blob/main/zugangsdaten.md)
+2. Wähle links die vorhandene Datenbank **dbp**.
+3. Wenn `Tag03_Wartungsfall` fehlt, lade [01-wartungsfaelle.sql](https://github.com/stoykow/dbp/blob/main/Inventar/tag03/01-wartungsfaelle.sql) auf GitHub über das Download-Symbol herunter. Importiere die Datei in phpMyAdmin über **Importieren**. Klicke anschließend auf **SQL** und prüfe mit `SELECT DATABASE();` und `SELECT COUNT(*) FROM Tag03_Wartungsfall;` den Ausgangsstand. Der Startbestand umfasst sechs Fälle.
+4. Lege eine Datei `tag03-service-desk.sql` für deine Abfragen an. Formuliere über jedem Block kurz die Frage, die du damit beantwortest.
+
+Die Namen der Übungstabellen beginnen mit `Tag03_`. Die Buchtabellen aus Tag 02 dienen als lesender Vergleich. Wenn ihr eine Instanz teilt, stimmt die Schreibübungen ab und verwendet jeweils eigene Testzeilen.
+
+## Datenmodell und Normalformen wiederholen
+
+Der Service Desk bekommt eine Liste für die Ersatzteilbeschaffung. In der Zeile für Bestellung 1001 stehen zwei verschiedene Artikel in einer Zelle.
+
+| Bestellung | Kostenstelle | Name der Kostenstelle | Artikel und Menge |
+| --- | --- | --- | --- |
+| 1001 | KS10 | IT-Betrieb | SFP-Modul (2), Patchkabel (5) |
+| 1002 | KS20 | Service Desk | Patchkabel (3) |
+
+- Bringe die Liste in die **1NF**. Verwende je Artikel und Menge eine eigene Positionszeile. Vergib Artikeln feste Kürzel.
+- Gehe davon aus, dass ein Artikel je Bestellung höchstens einmal als Position vorkommt. Trage den zusammengesetzten Schlüssel ein und markiere, von welchem Teil des Schlüssels die Kostenstelle abhängt.
+- Entwirf Tabellen für Bestellung, Bestellposition, Artikel und Kostenstelle. Kennzeichne Primär- und Fremdschlüssel.
+- Erkläre, was sich beim Umbenennen der Kostenstelle ändern muss. Vergleiche mit der Tabelle `Verlag` aus Tag 02.
+- Wenn der Buchkatalog vorhanden ist, führe `SHOW CREATE TABLE Buch;` aus. Benenne den Primärschlüssel und die beiden Fremdschlüssel.
+
+## Wartungsfälle filtern
+
+Schreibe jeweils eine Abfrage mit `Fall_ID` und `Hostname` in der Ausgabe. Sortiere nach `Fall_ID`.
+
+1. Zeige alle offenen, kritischen Fälle.
+2. Zeige kritische Fälle und Fälle mit Backup-Alarm in derselben Ausgabe. Ein Fall mit beiden Merkmalen gehört ebenfalls hinein.
+3. Gib Fälle aus, bei denen genau eines der beiden Merkmale zutrifft. Verwende `XOR`. Vergleiche mit der OR-Ausgabe und begründe die Differenz.
+4. Zeige mit `NOT` die geschlossenen Fälle.
+5. Zeige offene Fälle in Berlin oder Hamburg. Stelle mit Klammern sicher, dass `Offen = 1` für beide Standorte gilt.
+6. Entferne die Klammern bei der fünften Abfrage. Erkläre den zusätzlichen Datensatz und korrigiere die Abfrage.
+
+**Transfer:** Schreibe die XOR-Abfrage ein zweites Mal mit `AND`, `OR` und `NOT`. Vergleiche die Trefferlisten.
+
+## Einen eigenen Wartungsfall bearbeiten
+
+1. Prüfe mit `SHOW CREATE TABLE Tag03_Wartungsfall;`, welche Spalten Pflicht sind. Falls `Ticketnummer` noch fehlt, ergänze die Spalte mit dem SQL-Befehl unter der Schrittfolge.
+2. Erfasse einen neuen Wartungsfall für ein Gerät deiner Wahl. Wähle einen eigenen Hostnamen. Lasse `Fall_ID` beim Schreiben weg und lies die vergebene ID anschließend anhand deines Hostnamens ab.
+3. Zeige die Zielzeile per `SELECT`. Ändere nur sie, indem du die Ticketnummer einträgst und bei Bedarf `Kritisch` auf 1 setzt.
+4. Prüfe die Änderung. Erfasse danach einen zweiten, eindeutig benannten Testfall und lösche nur diesen wieder. Zeige per `SELECT`, dass er entfernt ist. Belasse deinen ersten Fall für die Transaktionsübung.
+5. Ordne `ALTER TABLE`, `INSERT`, `UPDATE`, `DELETE` und `SELECT` in der Abgabe den Kategorien DDL, DML oder DQL zu.
+
+```sql
+ALTER TABLE Tag03_Wartungsfall
+    ADD COLUMN IF NOT EXISTS Ticketnummer VARCHAR(30);
+```
+
+## Zwei Tabellen für die Ersatzteilplanung anlegen
+
+Lege in **dbp** die Tabellen `Tag03_Hersteller` und `Tag03_Ersatzteil` an. Damit lässt sich der Bestand je Hersteller abfragen.
+
+| Tabelle | Spalten |
+| --- | --- |
+| `Tag03_Hersteller` | `Hersteller_ID` als automatische INT-ID und Primärschlüssel, `Name` als VARCHAR(100) |
+| `Tag03_Ersatzteil` | `Ersatzteil_ID` als automatische INT-ID und Primärschlüssel, `Hersteller_ID` als INT, `Bezeichnung` als VARCHAR(120), `Preis` als DECIMAL(7,2) und Pflichtwert, `Bestand` als INT und Pflichtwert |
+
+1. Zeichne zwei Rechtecke und die Beziehung. Lies sie in beide Richtungen. Mehrere Ersatzteile dürfen vom selben Hersteller kommen. Jedes Ersatzteil erhält genau einen Hersteller. Lege `Hersteller_ID` deshalb in beiden Tabellen mit kompatiblen Typen an und setze sie in `Tag03_Ersatzteil` auf `NOT NULL`.
+2. Erzeuge erst beide Tabellen. Ergänze danach mit `ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY ... REFERENCES ...` den Fremdschlüssel.
+3. Füge die drei Hersteller ein und lies ihre IDs ab. Nutze die tatsächlichen IDs bei der Datenerfassung.
+
+| Hersteller | Ersatzteil | Preis in EUR | Bestand |
+| --- | --- | ---: | ---: |
+| Netzwerkstatt | SFP-Modul 1 Gbit | 39,90 | 4 |
+| Netzwerkstatt | Patchkabel Cat 6A, 2 m | 6,50 | 12 |
+| Serverwerk | ECC-RAM 16 GB | 69,00 | 2 |
+| Speicherdienst | SATA-SSD 1 TB | 74,90 | 1 |
+
+4. Verwende in SQL einen Dezimalpunkt bei Preisangaben. Zeige die Teile mit Herstellername per `JOIN`.
+5. Gib alle Teile mit Bestand unter 3 aus. Ändere dann den Bestand eines ausgewählten Teils nach einer angenommenen Lieferung. Prüfe den Bestand vor und nach der Änderung.
+6. **Vertiefung:** Zeige den Wert des Vorrats je Hersteller. Berechne je Teil `Preis * Bestand` und summiere je Hersteller. Entscheide, ob Hersteller ohne Teile sichtbar sein sollen.
+
+## Änderung auf Probe und Freigabe
+
+Nutze deinen selbst erfassten Wartungsfall aus dem ersten Schreibauftrag. Notiere seinen aktuellen Wert in `Offen`. Führe für den Test erst eine Änderung mit `ROLLBACK` und danach die freigegebene Änderung mit `COMMIT` durch.
+
+Sende in phpMyAdmin jeden Transaktionsblock vollständig. Die folgende Vorlage verwendet beispielhaft ID 90. Setze vor dem Ausführen die ID deines eigenen Falls ein. Wenn der Ausgangswert bereits 0 ist, wähle für den Versuch 1 als neuen Wert.
+
+```sql
+SELECT Fall_ID, Offen FROM Tag03_Wartungsfall WHERE Fall_ID = 90;
+
+START TRANSACTION;
+UPDATE Tag03_Wartungsfall SET Offen = 0 WHERE Fall_ID = 90;
+SELECT Fall_ID, Offen FROM Tag03_Wartungsfall WHERE Fall_ID = 90;
+ROLLBACK;
+
+SELECT Fall_ID, Offen FROM Tag03_Wartungsfall WHERE Fall_ID = 90;
+```
+
+- Vergleiche die drei Werte. Bei einem offenen Ausgangsfall siehst du **1, 0, 1**.
+- Wiederhole den Block mit `COMMIT` anstelle von `ROLLBACK`. Der Endstand bleibt nach dem Commit beim neuen Wert.
+- Begründe, weshalb `ALTER TABLE` vor Beginn des Versuchs ausgeführt wurde.
+- **Vertiefung für schnelle Teams.** Skizziere die Transaktion für einen Geräteumzug, der den Standort im Inventar ändert und eine zweite Zeile im Umzugsprotokoll erzeugt. Nenne Kontrollabfragen, die beide Änderungen nach dem Abschluss belegen.
+
+## Ergebnisse übergeben
+
+- ER-Skizze und Normalformenzuordnung zur Ersatzteilbestellung.
+- `tag03-service-desk.sql` mit Filtern, DDL, Änderungen und Kontrollabfragen.
+- Kurzes Übergabeprotokoll mit dem Klammerfehler, dem Bestand eines gewählten Ersatzteils sowie den Werten vor, während und nach Rollback und Commit.
+- In einem Satz begründen, welche Abfrage du vor einem UPDATE oder DELETE als Kontrolle ausführst.
+
+## Quellen und Hilfsmittel
+
+- Grundlage sind die Unterrichtsthemen zu Normalformen, boolescher Logik und Datenpflege. Den Laboraufbau findest du in der [DBP-Laboranleitung](https://github.com/stoykow/dbp/blob/main/00-anleitung-debian-docker-portainer.md).
+- KI-Hinweis. Das Arbeitsblatt und die fiktiven Praxisbeispiele wurden mit KI-Unterstützung aufbereitet.
