@@ -12,22 +12,90 @@ Die Frühschicht hat sechs Wartungsfälle erfasst. Du prüfst die Liste, pflegst
 
 | Arbeitsphase | Dauer | Ergebnis |
 | --- | ---: | --- |
-| Datenmodell und Normalformen wiederholen | 45 Min. | Verbessertes Bestellmodell mit Schlüsseln |
-| Wartungsfälle filtern | 50 Min. | SQL-Abfragen und Trefferlisten |
-| Einen Wartungsfall erfassen und ändern | 45 Min. | Prüfprotokoll für INSERT, UPDATE und DELETE |
+| Geführte Vormittagspraxis nachholen | 45 Min. | Startbestand prüfen, SQL-Befehle beobachten |
+| Datenmodell und Normalformen wiederholen | 35 Min. | Verbessertes Bestellmodell mit Schlüsseln |
+| Wartungsfälle filtern | 35 Min. | SQL-Abfragen und Trefferlisten |
+| Einen Wartungsfall erfassen und ändern | 35 Min. | Prüfprotokoll für INSERT, UPDATE und DELETE |
 | Pause | 15 Min. | |
 | Ersatzteile modellieren und erfassen | 60 Min. | Zwei verbundene Tabellen |
-| ROLLBACK und COMMIT erproben | 55 Min. | Vorher-, Zwischen- und Endstand |
+| ROLLBACK und COMMIT erproben | 45 Min. | Vorher-, Zwischen- und Endstand |
 | Übergabe vorbereiten | 30 Min. | Dokumentation und SQL-Datei |
 
-## Start im Labor
+## Geführter Einstieg aus dem Vormittag
+
+Bearbeite diese Aufgabe zuerst. Sie führt dich durch die Vormittagspraxis vom Import bis zur ersten Transaktion.
 
 1. Öffne [phpMyAdmin](http://dbp-docker.local:8112/) auf der DBP-Docker-VM oder die zugewiesene Kursadresse. Melde dich mit Benutzer `docker` an. [DBP-Zugangsdaten](https://github.com/stoykow/dbp/blob/main/zugangsdaten.md)
 2. Wähle links die vorhandene Datenbank **dbp**.
-3. Wenn `Tag03_Wartungsfall` fehlt, lade [01-wartungsfaelle.sql](https://github.com/stoykow/dbp/blob/main/Inventar/tag03/01-wartungsfaelle.sql) auf GitHub über das Download-Symbol herunter. Importiere die Datei in phpMyAdmin über **Importieren**. Klicke anschließend auf **SQL** und prüfe mit `SELECT DATABASE();` und `SELECT COUNT(*) FROM Tag03_Wartungsfall;` den Ausgangsstand. Der Startbestand umfasst sechs Fälle.
+3. Wenn `Tag03_Wartungsfall` fehlt, lade [01-wartungsfaelle.sql](https://github.com/stoykow/dbp/blob/main/Inventar/tag03/01-wartungsfaelle.sql) auf GitHub über das Download-Symbol herunter. Importiere die Datei in phpMyAdmin über **Importieren**.
 4. Lege eine Datei `tag03-service-desk.sql` für deine Abfragen an. Formuliere über jedem Block kurz die Frage, die du damit beantwortest.
 
 Die Namen der Übungstabellen beginnen mit `Tag03_`. Die Buchtabellen aus Tag 02 dienen als lesender Vergleich. Wenn ihr eine Instanz teilt, stimmt die Schreibübungen ab und verwendet jeweils eigene Testzeilen.
+
+### Bestand und Filter prüfen
+
+Klicke in **dbp** auf **SQL**. Führe diesen Block aus und notiere, welche IDs zu offenen und zugleich kritischen Fällen gehören.
+
+```sql
+SELECT DATABASE() AS Datenbank;
+
+SELECT Fall_ID, Hostname, Standort, Offen, Kritisch, Backup_Alarm
+FROM Tag03_Wartungsfall
+ORDER BY Fall_ID;
+
+SELECT Fall_ID, Hostname
+FROM Tag03_Wartungsfall
+WHERE Offen = 1 AND Kritisch = 1
+ORDER BY Fall_ID;
+```
+
+Der Startbestand umfasst sechs Fälle. Der letzte `SELECT` liefert darin die IDs **1 und 2**. In den Wahrheitswert-Spalten steht `1` für wahr und `0` für falsch.
+
+### Eine Ticketspalte ergänzen
+
+Führe die drei Anweisungen im SQL-Reiter aus. Mit `SHOW COLUMNS` kontrollierst du, ob `Ticketnummer` jetzt zur Tabelle gehört.
+
+```sql
+SHOW CREATE TABLE Tag03_Wartungsfall;
+
+ALTER TABLE Tag03_Wartungsfall
+    ADD COLUMN IF NOT EXISTS Ticketnummer VARCHAR(30);
+
+SHOW COLUMNS FROM Tag03_Wartungsfall LIKE 'Ticketnummer';
+```
+
+### Einen Testfall erfassen, ändern und aufräumen
+
+Sende den **ganzen folgenden SQL-Block in einem Aufruf**. MariaDB vergibt eine neue ID für den Testfall. `@probe_id` merkt sich diese ID für den Rest des Blocks. Die Änderung an der Tabellenstruktur ist bereits abgeschlossen.
+
+```sql
+INSERT INTO Tag03_Wartungsfall
+    (Hostname, Standort, Kategorie, Offen,
+     Kritisch, Backup_Alarm, Erfasst_am, Ticketnummer)
+VALUES
+    ('demo-einstieg', 'Berlin', 'Support', 1, 0, 0,
+     CURRENT_DATE(), 'T03-EINSTIEG');
+
+SET @probe_id = LAST_INSERT_ID();
+
+SELECT Fall_ID, Kritisch FROM Tag03_Wartungsfall
+WHERE Fall_ID = @probe_id;
+
+START TRANSACTION;
+UPDATE Tag03_Wartungsfall SET Kritisch = 1
+WHERE Fall_ID = @probe_id;
+SELECT Fall_ID, Kritisch FROM Tag03_Wartungsfall
+WHERE Fall_ID = @probe_id;
+ROLLBACK;
+
+SELECT Fall_ID, Kritisch FROM Tag03_Wartungsfall
+WHERE Fall_ID = @probe_id;
+
+DELETE FROM Tag03_Wartungsfall WHERE Fall_ID = @probe_id;
+SELECT Fall_ID FROM Tag03_Wartungsfall WHERE Fall_ID = @probe_id;
+```
+
+**Kontrollpunkt.** Bei den ersten drei Abfragen zum Testfall steht für `Kritisch` nacheinander **0, 1, 0**. Die letzte Abfrage liefert keine Zeile. Notiere, welcher Befehl die Änderung zurücknimmt und welcher Befehl den Testfall entfernt.
 
 ## Datenmodell und Normalformen wiederholen
 
@@ -48,7 +116,7 @@ Der Service Desk bekommt eine Liste für die Ersatzteilbeschaffung. In der Zeile
 
 Schreibe jeweils eine Abfrage mit `Fall_ID` und `Hostname` in der Ausgabe. Sortiere nach `Fall_ID`.
 
-1. Zeige alle offenen, kritischen Fälle.
+1. Übernimm die Abfrage für offene, kritische Fälle aus dem geführten Einstieg.
 2. Zeige kritische Fälle und Fälle mit Backup-Alarm in derselben Ausgabe. Ein Fall mit beiden Merkmalen gehört ebenfalls hinein.
 3. Gib Fälle aus, bei denen genau eines der beiden Merkmale zutrifft. Verwende `XOR`. Vergleiche mit der OR-Ausgabe und begründe die Differenz.
 4. Zeige mit `NOT` die geschlossenen Fälle.
@@ -59,16 +127,11 @@ Schreibe jeweils eine Abfrage mit `Fall_ID` und `Hostname` in der Ausgabe. Sorti
 
 ## Einen eigenen Wartungsfall bearbeiten
 
-1. Prüfe mit `SHOW CREATE TABLE Tag03_Wartungsfall;`, welche Spalten Pflicht sind. Falls `Ticketnummer` noch fehlt, ergänze die Spalte mit dem SQL-Befehl unter der Schrittfolge.
+1. Prüfe mit `SHOW CREATE TABLE Tag03_Wartungsfall;`, welche Spalten Pflicht sind. Verwende die Ticketspalte aus dem geführten Einstieg.
 2. Erfasse einen neuen Wartungsfall für ein Gerät deiner Wahl. Wähle einen eigenen Hostnamen. Lasse `Fall_ID` beim Schreiben weg und lies die vergebene ID anschließend anhand deines Hostnamens ab.
 3. Zeige die Zielzeile per `SELECT`. Ändere nur sie, indem du die Ticketnummer einträgst und bei Bedarf `Kritisch` auf 1 setzt.
 4. Prüfe die Änderung. Erfasse danach einen zweiten, eindeutig benannten Testfall und lösche nur diesen wieder. Zeige per `SELECT`, dass er entfernt ist. Belasse deinen ersten Fall für die Transaktionsübung.
 5. Ordne `ALTER TABLE`, `INSERT`, `UPDATE`, `DELETE` und `SELECT` in der Abgabe den Kategorien DDL, DML oder DQL zu.
-
-```sql
-ALTER TABLE Tag03_Wartungsfall
-    ADD COLUMN IF NOT EXISTS Ticketnummer VARCHAR(30);
-```
 
 ## Zwei Tabellen für die Ersatzteilplanung anlegen
 
@@ -118,6 +181,7 @@ SELECT Fall_ID, Offen FROM Tag03_Wartungsfall WHERE Fall_ID = 90;
 
 ## Ergebnisse übergeben
 
+- Die erwarteten Werte aus dem geführten Einstieg, mit je einem Satz zu `ROLLBACK` und `DELETE`.
 - ER-Skizze und Normalformenzuordnung zur Ersatzteilbestellung.
 - `tag03-service-desk.sql` mit Filtern, DDL, Änderungen und Kontrollabfragen.
 - Kurzes Übergabeprotokoll mit dem Klammerfehler, dem Bestand eines gewählten Ersatzteils sowie den Werten vor, während und nach Rollback und Commit.
