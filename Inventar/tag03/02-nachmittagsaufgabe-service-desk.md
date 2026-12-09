@@ -34,15 +34,18 @@ Die Namen der Übungstabellen beginnen mit `Tag03_`. Die Buchtabellen aus Tag 02
 
 ### Bestand und Filter prüfen
 
-Klicke in **dbp** auf **SQL**. Führe diesen Block aus und notiere, welche IDs zu offenen und zugleich kritischen Fällen gehören.
+Klicke in **dbp** auf **SQL**. Führe diesen Block aus und notiere, welche IDs zu offenen und zugleich kritischen Fällen gehören. Zeilen mit `-- ` sind Kommentare. Du kannst sie mitkopieren. MariaDB ignoriert sie bei der Ausführung.
 
 ```sql
+-- Prüft, welche Datenbank für diese Verbindung ausgewählt ist.
 SELECT DATABASE() AS Datenbank;
 
+-- Zeigt den Startbestand mit den drei Wahrheitswerten je Fall.
 SELECT Fall_ID, Hostname, Standort, Offen, Kritisch, Backup_Alarm
 FROM Tag03_Wartungsfall
 ORDER BY Fall_ID;
 
+-- AND verlangt beide Merkmale zugleich.
 SELECT Fall_ID, Hostname
 FROM Tag03_Wartungsfall
 WHERE Offen = 1 AND Kritisch = 1
@@ -53,22 +56,28 @@ Der Startbestand umfasst sechs Fälle. Der letzte `SELECT` liefert darin die IDs
 
 ### Eine Ticketspalte ergänzen
 
-Führe die drei Anweisungen im SQL-Reiter aus. Mit `SHOW COLUMNS` kontrollierst du, ob `Ticketnummer` jetzt zur Tabelle gehört.
+Führe die drei Anweisungen im SQL-Reiter aus. `ALTER TABLE` ändert die **Struktur** der Tabelle. Wir führen es vor der Transaktionsübung aus, weil MariaDB eine offene Transaktion bei diesem DDL-Befehl automatisch bestätigen kann.
 
 ```sql
+-- Liest die aktuelle Tabellendefinition und ihre Pflichtfelder.
 SHOW CREATE TABLE Tag03_Wartungsfall;
 
+-- Ergänzt die optionale Spalte, sofern sie noch fehlt.
 ALTER TABLE Tag03_Wartungsfall
     ADD COLUMN IF NOT EXISTS Ticketnummer VARCHAR(30);
 
+-- Kontrolliert Name, Datentyp und NULL-Eigenschaft der neuen Spalte.
 SHOW COLUMNS FROM Tag03_Wartungsfall LIKE 'Ticketnummer';
 ```
 
 ### Einen Testfall erfassen, ändern und aufräumen
 
-Sende den **ganzen folgenden SQL-Block in einem Aufruf**. MariaDB vergibt eine neue ID für den Testfall. `@probe_id` merkt sich diese ID für den Rest des Blocks. Die Änderung an der Tabellenstruktur ist bereits abgeschlossen.
+Sende den **ganzen folgenden SQL-Block in einem Aufruf**. MariaDB vergibt eine ID für den Testfall. `@probe_id` merkt sie sich in dieser Verbindung.
+
+`START TRANSACTION` eröffnet den Versuch. Das `UPDATE` danach ändert den Testfall zunächst nur in der offenen Transaktion. Wir verwenden `ROLLBACK`, weil wir die Änderung an `Kritisch` **auf Probe** machen. Der Testfall wurde vor dem Start angelegt und bleibt nach der Rücknahme erhalten. Das abschließende `DELETE` räumt ihn auf.
 
 ```sql
+-- Legt den Testfall vor dem Beginn der Transaktion an.
 INSERT INTO Tag03_Wartungsfall
     (Hostname, Standort, Kategorie, Offen,
      Kritisch, Backup_Alarm, Erfasst_am, Ticketnummer)
@@ -76,21 +85,23 @@ VALUES
     ('demo-einstieg', 'Berlin', 'Support', 1, 0, 0,
      CURRENT_DATE(), 'T03-EINSTIEG');
 
+-- Speichert die automatisch vergebene ID aus dem INSERT.
 SET @probe_id = LAST_INSERT_ID();
 
-SELECT Fall_ID, Kritisch FROM Tag03_Wartungsfall
-WHERE Fall_ID = @probe_id;
+-- Ausgangswert des Testfalls. Erwartet ist Kritisch = 0.
+SELECT Fall_ID, Kritisch FROM Tag03_Wartungsfall WHERE Fall_ID = @probe_id;
 
+-- Ab hier gehören die Änderungen zum Versuch.
 START TRANSACTION;
-UPDATE Tag03_Wartungsfall SET Kritisch = 1
-WHERE Fall_ID = @probe_id;
-SELECT Fall_ID, Kritisch FROM Tag03_Wartungsfall
-WHERE Fall_ID = @probe_id;
+UPDATE Tag03_Wartungsfall SET Kritisch = 1 WHERE Fall_ID = @probe_id;
+-- In dieser Verbindung sehen wir den Zwischenstand 1.
+SELECT Fall_ID, Kritisch FROM Tag03_Wartungsfall WHERE Fall_ID = @probe_id;
+-- Beendet den Versuch und nimmt das UPDATE zurück.
 ROLLBACK;
+-- Nach der Rücknahme ist Kritisch wieder 0.
+SELECT Fall_ID, Kritisch FROM Tag03_Wartungsfall WHERE Fall_ID = @probe_id;
 
-SELECT Fall_ID, Kritisch FROM Tag03_Wartungsfall
-WHERE Fall_ID = @probe_id;
-
+-- Löscht den Testfall nach der Rücknahme. Die letzte Abfrage bleibt leer.
 DELETE FROM Tag03_Wartungsfall WHERE Fall_ID = @probe_id;
 SELECT Fall_ID FROM Tag03_Wartungsfall WHERE Fall_ID = @probe_id;
 ```
@@ -159,18 +170,24 @@ Lege in **dbp** die Tabellen `Tag03_Hersteller` und `Tag03_Ersatzteil` an. Damit
 
 ## Änderung auf Probe und Freigabe
 
-Nutze deinen selbst erfassten Wartungsfall aus dem ersten Schreibauftrag. Notiere seinen aktuellen Wert in `Offen`. Führe für den Test erst eine Änderung mit `ROLLBACK` und danach die freigegebene Änderung mit `COMMIT` durch.
+Nutze deinen selbst erfassten Wartungsfall aus dem Schreibauftrag und notiere seinen aktuellen Wert in `Offen`. Mit **`START TRANSACTION`** startest du eine Einheit von Änderungen. **`ROLLBACK`** beendet sie und verwirft die Änderungen seit dem Start. Nutze das im ersten Durchlauf, um die Auswirkung zu prüfen. **`COMMIT`** beendet die Transaktion und bestätigt die Änderungen dauerhaft. Nutze es im zweiten Durchlauf, wenn du den neuen Status behalten willst.
 
 Sende in phpMyAdmin jeden Transaktionsblock vollständig. Die folgende Vorlage verwendet beispielhaft ID 90. Setze vor dem Ausführen die ID deines eigenen Falls ein. Wenn der Ausgangswert bereits 0 ist, wähle für den Versuch 1 als neuen Wert.
 
 ```sql
+-- Ausgangswert für den eigenen Wartungsfall sichern.
 SELECT Fall_ID, Offen FROM Tag03_Wartungsfall WHERE Fall_ID = 90;
 
+-- Startet eine Transaktion in dieser Verbindung.
 START TRANSACTION;
 UPDATE Tag03_Wartungsfall SET Offen = 0 WHERE Fall_ID = 90;
+-- Prüft den neuen Status vor dem Abschluss.
 SELECT Fall_ID, Offen FROM Tag03_Wartungsfall WHERE Fall_ID = 90;
+-- Erster Durchlauf: Änderung zurücknehmen und den Ausgangswert erhalten.
+-- Zweiter Durchlauf: hier COMMIT verwenden und den neuen Status speichern.
 ROLLBACK;
 
+-- Prüft, welcher Status nach dem Abschluss gespeichert ist.
 SELECT Fall_ID, Offen FROM Tag03_Wartungsfall WHERE Fall_ID = 90;
 ```
 
