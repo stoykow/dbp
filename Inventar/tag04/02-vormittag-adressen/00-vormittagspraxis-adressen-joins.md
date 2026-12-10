@@ -13,7 +13,7 @@ Der Service Desk pflegt eine Kontaktliste. Eine Person kann mehrere Adressen und
 ## Start in phpMyAdmin
 
 1. Öffne für den Stack `dbp-aggregatfunktionen` [phpMyAdmin auf Port 8113](http://dbp-docker.local:8113/). Im Standardstack `dbp` verwendest du [Port 8112](http://dbp-docker.local:8112/) oder die zugewiesene Kursadresse. Melde dich mit deinem Übungskonto an. Der Standardbenutzer heißt `docker`.
-2. Lade [01-adressen-startbestand.sql](01-adressen-startbestand.sql) auf GitHub über **Download raw file** herunter. Wähle in phpMyAdmin die Datenbank **dbp** und importiere die Datei im Format SQL mit UTF-8. Bei einem gemeinsamen Stack importiert die Lernbegleitung einmal.
+2. Lade [01-adressen-startbestand.sql](01-adressen-startbestand.sql) auf GitHub über **Download raw file** herunter. Wähle in phpMyAdmin die Datenbank **dbp** und importiere die Datei im Format SQL mit UTF-8. Bei einem gemeinsamen Stack importiert die Lernbegleitung einmal. **Der Import löscht und erstellt die sechs `adr_`-Tabellen neu.** Änderungen in diesen Tabellen gehen dabei verloren.
 3. Öffne **SQL**. Prüfe, ob `dbp` ausgewählt ist und die sechs Tabellen da sind.
 
 ```sql
@@ -28,7 +28,7 @@ SELECT
     (SELECT COUNT(*) FROM adr_telefonnummern) AS Telefonnummern;
 ```
 
-Der vollständige Startbestand enthält 63 Personen, 63 Adressen, sieben Telefonnummern, 14 Städte, fünf Länder und zwei Telefontypen. Der Import ergänzt fehlende IDs. Wenn du bereits mit diesen Tabellen gearbeitet hast, können zusätzliche oder geänderte Daten enthalten sein.
+Der vollständige Startbestand enthält 63 Personen, 63 Adressen, sieben Telefonnummern, 14 Städte, fünf Länder und zwei Telefontypen.
 
 ## Gemeinsame Demo: zwei Schlüssel verbinden
 

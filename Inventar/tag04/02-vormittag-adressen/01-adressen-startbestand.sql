@@ -6,30 +6,38 @@
 USE dbp;
 SET NAMES utf8mb4;
 
-CREATE TABLE IF NOT EXISTS adr_laender (
+-- Abhängige Tabellen zuerst löschen, damit die Fremdschlüssel gültig bleiben.
+DROP TABLE IF EXISTS adr_telefonnummern;
+DROP TABLE IF EXISTS adr_adressen;
+DROP TABLE IF EXISTS adr_personen;
+DROP TABLE IF EXISTS adr_telefontypen;
+DROP TABLE IF EXISTS adr_staedte;
+DROP TABLE IF EXISTS adr_laender;
+
+CREATE TABLE adr_laender (
     LandPK INT AUTO_INCREMENT PRIMARY KEY,
     LandKurz varchar(2) DEFAULT NULL,
     LandLang varchar(50) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS adr_staedte (
+CREATE TABLE adr_staedte (
     StadtPK INT AUTO_INCREMENT PRIMARY KEY,
     Stadt varchar(50) DEFAULT NULL,
     LandFK INT DEFAULT NULL,
     FOREIGN KEY (LandFK) REFERENCES adr_laender (LandPK)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS adr_telefontypen (
+CREATE TABLE adr_telefontypen (
     TypPK INT AUTO_INCREMENT PRIMARY KEY,
     Bezeichnung varchar(50) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS adr_personen (
+CREATE TABLE adr_personen (
     PersonPK INT AUTO_INCREMENT PRIMARY KEY,
     Name varchar(50) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS adr_adressen (
+CREATE TABLE adr_adressen (
     AdressePK INT AUTO_INCREMENT PRIMARY KEY,
     PersonFK INT DEFAULT NULL,
     Strasse varchar(50) DEFAULT NULL,
@@ -39,7 +47,7 @@ CREATE TABLE IF NOT EXISTS adr_adressen (
     FOREIGN KEY (StadtFK) REFERENCES adr_staedte (StadtPK)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS adr_telefonnummern (
+CREATE TABLE adr_telefonnummern (
     TelefonPK INT AUTO_INCREMENT PRIMARY KEY,
     PersonFK INT DEFAULT NULL,
     Telefonnummer varchar(20) DEFAULT NULL,
@@ -57,8 +65,7 @@ INSERT INTO adr_laender (LandPK, LandKurz, LandLang) VALUES
     (2, 'PL', 'Polen'),
     (3, 'BG', 'Bulgarien'),
     (4, 'AT', 'Österreich'),
-    (5, 'CH', 'Schweiz')
-ON DUPLICATE KEY UPDATE LandPK = adr_laender.LandPK;
+    (5, 'CH', 'Schweiz');
 
 INSERT INTO adr_staedte (StadtPK, Stadt, LandFK) VALUES
     (1, 'Muenchen', 1),
@@ -74,13 +81,11 @@ INSERT INTO adr_staedte (StadtPK, Stadt, LandFK) VALUES
     (11, 'Zürich', 5),
     (12, 'Genf', 5),
     (13, 'Zgorzelec', 2),
-    (14, 'Burgas', 3)
-ON DUPLICATE KEY UPDATE StadtPK = adr_staedte.StadtPK;
+    (14, 'Burgas', 3);
 
 INSERT INTO adr_telefontypen (TypPK, Bezeichnung) VALUES
     (1, 'Festnetz'),
-    (2, 'Mobil')
-ON DUPLICATE KEY UPDATE TypPK = adr_telefontypen.TypPK;
+    (2, 'Mobil');
 
 INSERT INTO adr_personen (PersonPK, Name) VALUES
     (1, 'Max Müller'),
@@ -145,8 +150,7 @@ INSERT INTO adr_personen (PersonPK, Name) VALUES
     (60, 'Мария Петрова'),
     (61, 'Георги Димитров'),
     (62, 'София Георгиева'),
-    (63, 'Николай Василев')
-ON DUPLICATE KEY UPDATE PersonPK = adr_personen.PersonPK;
+    (63, 'Николай Василев');
 
 INSERT INTO adr_adressen (AdressePK, PersonFK, Strasse, Nr, StadtFK) VALUES
     (1, 1, 'Löwenallee', '10', 1),
@@ -211,8 +215,7 @@ INSERT INTO adr_adressen (AdressePK, PersonFK, Strasse, Nr, StadtFK) VALUES
     (60, 60,'Aleia Delfin','22',4),
     (61, 61,'Sokolovo Shose','18',14),
     (62, 62,'Pat Zayats','5',14),
-    (63, 63,'Lisichka Ulica','27',14)
-ON DUPLICATE KEY UPDATE AdressePK = adr_adressen.AdressePK;
+    (63, 63,'Lisichka Ulica','27',14);
 
 INSERT INTO adr_telefonnummern (TelefonPK, PersonFK, Telefonnummer, TypFK) VALUES
     (1, 1, '030-1234567', 1),
@@ -221,8 +224,7 @@ INSERT INTO adr_telefonnummern (TelefonPK, PersonFK, Telefonnummer, TypFK) VALUE
     (4, 2, '030-2345678', 1),
     (5, 2, '0172-4567890', 2),
     (6, 3, '030-6789012', 1),
-    (7, 3, '0151-7890123', 2)
-ON DUPLICATE KEY UPDATE TelefonPK = adr_telefonnummern.TelefonPK;
+    (7, 3, '0151-7890123', 2);
 
 -- Best?tigt die eingef?gten Zeilen in allen sechs ?bungstabellen.
 COMMIT;
