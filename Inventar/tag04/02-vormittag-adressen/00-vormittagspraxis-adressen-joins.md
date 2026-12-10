@@ -8,7 +8,7 @@ toc: true
 
 # Adressen und Telefonkontakte auswerten
 
-Der Service Desk pflegt eine fiktive Kontaktliste. Eine Person kann mehrere Adressen und Telefonnummern haben. Die Gruppe prüft, welche Kontakte vollständig sind und wo Rückfragen nötig sind.
+Der Service Desk pflegt eine Kontaktliste. Eine Person kann mehrere Adressen und Telefonnummern haben. Die Gruppe prüft, welche Kontakte vollständig sind und wo Rückfragen nötig sind.
 
 ## Start in phpMyAdmin
 
@@ -41,7 +41,7 @@ WHERE p.PersonPK = 1
 ORDER BY a.AdressePK;
 ```
 
-Erwartet sind zwei Zeilen für den Kontakt **Person 01** mit der ID 1. Lies `ON` als Zuordnungsregel und `WHERE` als Filter. Entferne danach den Filter und erkläre, weshalb ein `INNER JOIN` 63 Adresszeilen liefern kann, obwohl eine der 63 Personen keine Adresse hat. Vergleiche das mit einem `CROSS JOIN`. Bei drei Personen und zwei Telefontypen hätte seine Ausgabe sechs Kombinationen.
+Erwartet sind zwei Zeilen für **Max Müller** mit der ID 1. Lies `ON` als Zuordnungsregel und `WHERE` als Filter. Entferne danach den Filter und erkläre, weshalb ein `INNER JOIN` 63 Adresszeilen liefern kann, obwohl eine der 63 Personen keine Adresse hat. Vergleiche das mit einem `CROSS JOIN`. Bei drei Personen und zwei Telefontypen hätte seine Ausgabe sechs Kombinationen.
 
 ## Mehrere Tabellen verbinden
 
@@ -71,7 +71,7 @@ WHERE a.AdressePK IS NULL
 ORDER BY p.PersonPK;
 ```
 
-Im Startbestand erscheint der Kontakt **Person 04** mit der ID 4. Suche nach demselben Muster Personen ohne Telefonnummer. Prüfe, warum das Tabellenfeld `TelefonPK` als Test auf einen fehlenden Treffer geeignet ist. Bei einem `RIGHT JOIN` bleibt die rechte Seite erhalten. Für denselben Befund kannst du im Beispiel die Tabellen tauschen und `RIGHT JOIN` setzen.
+Im Startbestand erscheint **Anna Müller** mit der ID 4. Suche nach demselben Muster Personen ohne Telefonnummer. Prüfe, warum das Tabellenfeld `TelefonPK` als Test auf einen fehlenden Treffer geeignet ist. Bei einem `RIGHT JOIN` bleibt die rechte Seite erhalten. Für denselben Befund kannst du im Beispiel die Tabellen tauschen und `RIGHT JOIN` setzen.
 
 ## Zählen, gruppieren und Gruppen filtern
 
@@ -113,9 +113,9 @@ Im Startbestand ergibt das **7, 0,11, 0 und 3**. Weil der `LEFT JOIN` Personen o
 
 ## Stolperfalle bei zwei 1:n-Verbindungen
 
-Der Kontakt **Person 01** hat zwei Adressen und drei Telefonnummern. Verbinde testweise beide Tabellen gleichzeitig mit `adr_personen` und filtere die Person 1. Das Ergebnis enthält sechs Kombinationen. Soll eine Abfrage Adressen und Nummern zählen, verwende jeweils `COUNT(DISTINCT ...PK)` oder zähle die beiden Tabellen getrennt. Nenne vor der Ausführung die Sollwerte **2 und 3**.
+**Max Müller** hat zwei Adressen und drei Telefonnummern. Verbinde testweise beide Tabellen gleichzeitig mit `adr_personen` und filtere die Person 1. Das Ergebnis enthält sechs Kombinationen. Soll eine Abfrage Adressen und Nummern zählen, verwende jeweils `COUNT(DISTINCT ...PK)` oder zähle die beiden Tabellen getrennt. Nenne vor der Ausführung die Sollwerte **2 und 3**.
 
 ## Quellen und Hilfsmittel
 
-- [Fiktiver Adress-Startbestand](01-adressen-startbestand.sql) für die Übungen zu JOINs und Aggregatfunktionen an Tag 4.
+- [Adress-Startbestand](01-adressen-startbestand.sql) für die Übungen zu JOINs und Aggregatfunktionen an Tag 4.
 - KI-Hinweis. Aufbereitung des Startskripts, der SQL-Beispiele und des Praxisblatts mit KI-Unterstützung.
