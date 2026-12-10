@@ -27,6 +27,11 @@ Für die relationale SQL-Praxis kannst du auch [MariaDB und HeidiSQL in einer Wi
 - Einsatzliste für den Service Desk als [Markdown](Inventar/tag03/02-nachmittagsaufgabe-service-desk.md), [Word](Inventar/tag03/02-nachmittagsaufgabe-service-desk.docx) und [PDF](Inventar/tag03/02-nachmittagsaufgabe-service-desk.pdf)
 - [SQL-Startbestand mit sechs Wartungsfällen](Inventar/tag03/01-wartungsfaelle.sql)
 
+## Tag 04 · Aggregatfunktionen
+
+- Anleitung für den Aggregatfunktionen-Stack als [Markdown](Inventar/tag04/02-anleitung-stack-aggregatfunktionen.md), [Word](Inventar/tag04/02-anleitung-stack-aggregatfunktionen.docx) und [PDF](Inventar/tag04/02-anleitung-stack-aggregatfunktionen.pdf)
+- [Docker-Stack für Portainer](Inventar/tag04/stack-dbp-aggregatfunktionen.yaml) und [SQL-Startbestand für die Bestellbeispiele](Inventar/tag04/01-aggregatfunktionen-startbestand.sql)
+
 Weitere Aufgaben erscheinen zum jeweiligen Unterrichtstag.
 
 Die Übungen sind für das eigene oder bereitgestellte Unterrichtslabor gedacht. Bei einem zugewiesenen Port oder Hostnamen gilt die Adresse aus dem Kurs. Verwende für die Übungen fiktive Daten.
