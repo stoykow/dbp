@@ -28,13 +28,13 @@ phpMyAdmin erreicht MariaDB intern unter `mariadb:3306` im gemeinsamen Stack-Net
    ```sql
    SELECT COUNT(Betrag) AS Anzahl,
           SUM(Betrag)   AS Summe,
-          AVG(Betrag)   AS Mittelwert,
+          AVG(Betrag)   AS Durchschnitt,
           MIN(Betrag)   AS Kleinster_Betrag,
           MAX(Betrag)   AS Groesster_Betrag
    FROM Bestellung;
    ```
 
-   Erwartet wird eine Zeile mit Anzahl **3**, Summe **310**, Mittelwert **rund 103,33**, Minimum **50** und Maximum **180**.
+   Erwartet wird eine Zeile mit Anzahl **3**, Summe **310**, Durchschnitt **rund 103,33**, Minimum **50** und Maximum **180**.
 4. Führe die Abfragen mit `LEFT JOIN` und `GROUP BY` von den folgenden Folien aus. Kunde 3 erscheint beim Gruppieren mit der Anzahl `0`. `HAVING MAX(b.Betrag) > 150` liefert nur Kunde 1 mit **180**. Mit `IFNULL` zeigt der Bericht für Kunde 3 als höchsten Bestellwert `0` an.
 
 ## Quellen und Hilfsmittel
