@@ -69,9 +69,34 @@ Die Kontrollabfragen ergeben **101 Kategorien** und **7.542 Artikel**. Bei einer
 
 **Frage für die Gruppe:** Was muss sich ändern, wenn die Kategorie „HDD 2,5“ umbenannt wird? Weil die Artikel auf die Kategorie-ID verweisen, genügt eine Änderung am Kategorienamen.
 
+### Optional: UPDATE mit einem korrelierten Subselect
+
+Nach der Artikelübernahme kannst du die Kategorie-ID im Rohimport probeweise per Subselect einsetzen. Das ist bei vollständiger Zuordnung eine Alternative zu `UPDATE … JOIN`. Für den Test müssen in `art_gruppe1` noch die Gruppennamen stehen. Sende den folgenden Block in phpMyAdmin als einen SQL-Aufruf:
+
+```sql
+START TRANSACTION;
+
+UPDATE Tag05_SK_Rohartikel AS r
+SET art_gruppe1 = (
+    SELECT k.Kategorie_ID
+    FROM Tag05_SK_Kategorie AS k
+    WHERE k.Bezeichnung = TRIM(r.art_gruppe1)
+);
+
+SELECT art_nr, art_gruppe1 AS Kategorie_ID
+FROM Tag05_SK_Rohartikel
+WHERE art_nr IN ('15100003', '15105066');
+
+ROLLBACK;
+```
+
+Der Subselect greift auf `r.art_gruppe1` der aktuellen Zeile zu. Bei einer fehlenden Kategorie würde er `NULL` liefern. `ROLLBACK` stellt die ursprünglichen Gruppennamen für weitere Übungen wieder her.
+
 ## 3. Höhe, Breite und Tiefe als Zusatzdaten speichern
 
 Die CSV enthält Artikelbeschreibungen, in denen einzelne Produkte Maße nennen. Für die Übung wurden drei ausdrücklich als Breite, Tiefe und Höhe in Millimetern gekennzeichnete Angaben ausgewählt. Die übrigen Artikel bekommen zunächst keinen Eintrag in `Tag05_SK_Artikelmasse`.
+
+Mit `INSERT INTO … SELECT` legst du neue Zeilen in `Tag05_SK_Artikelmasse` an. Der `SELECT` in Abschnitt **D** findet anhand der Artikelnummer die passende `Artikel_ID`. Mit `UPDATE` würdest du einen bereits gespeicherten Maßsatz ändern.
 
 | Artikelnummer | Produkt | Breite in mm | Tiefe in mm | Höhe in mm |
 | --- | --- | ---: | ---: | ---: |
