@@ -118,13 +118,20 @@ Führe in Abschnitt **D** den Preisvergleich am aufbereiteten Modell aus. Die Un
 
 Führe diese Schritte nach dem Artikelimport aus. Am Ende steht in der Artikeltabelle die Hersteller-ID. Den Namen liest du aus `Tag05_SK_Hersteller`.
 
-1. **Herstellertabelle anlegen.** Zeichensatz und Kollation kommen aus `dbp`. Prüfe sie mit `SHOW CREATE DATABASE dbp;`. Zeigt die Ausgabe eine andere Kollation als `utf8mb4_unicode_ci`, ergänze vor dem Semikolon `COLLATE=utf8mb4_unicode_ci`. So passt die Namensspalte zum Vergleich mit `Tag05_SK_Artikel.Hersteller`.
+1. **Herstellertabelle anlegen.** Setze dieselbe Kollation wie in `Tag05_SK_Artikel`. Beim Vergleich der Herstellernamen im `JOIN` müssen die Sortier- und Vergleichsregeln zusammenpassen.
 
    ```sql
    CREATE TABLE Tag05_SK_Hersteller (
        Hersteller_ID INT AUTO_INCREMENT PRIMARY KEY,
        Bezeichnung VARCHAR(255) NOT NULL UNIQUE
-   );
+   ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+   ```
+
+   Ist die Tabelle bereits angelegt und das `UPDATE` meldet Fehler `#1267`, gleiche mit diesem Befehl die Kollation an. Führe danach das `UPDATE` aus Schritt 3 erneut aus.
+
+   ```sql
+   ALTER TABLE Tag05_SK_Hersteller
+   CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
 
 2. **Jeden Herstellernamen einmal aus den Artikeln übernehmen.**
