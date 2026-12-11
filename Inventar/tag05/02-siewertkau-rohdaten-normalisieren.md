@@ -114,6 +114,47 @@ Führe in Abschnitt **D** den Preisvergleich am aufbereiteten Modell aus. Die Un
 
 - **Artikel in mehreren Kategorien:** Lege eine Verknüpfungstabelle `Artikel_Kategorie` mit `Artikel_ID` und `Kategorie_ID` an. Beide zusammen bilden den Primärschlüssel. Eine Zeile steht für eine Zuordnung. Wenn alle Zuordnungen über diese Tabelle laufen, entfällt `Kategorie_ID` in `Artikel`.
 
+## 4. Hersteller auslagern und verknüpfen
+
+Führe diese Schritte nach dem Artikelimport aus. Am Ende steht in der Artikeltabelle die Hersteller-ID. Den Namen liest du aus `Tag05_SK_Hersteller`.
+
+1. **Herstellertabelle anlegen.** Zeichensatz und Kollation kommen aus `dbp`. Prüfe sie mit `SHOW CREATE DATABASE dbp;`. Zeigt die Ausgabe eine andere Kollation als `utf8mb4_unicode_ci`, ergänze vor dem Semikolon `COLLATE=utf8mb4_unicode_ci`. So passt die Namensspalte zum Vergleich mit `Tag05_SK_Artikel.Hersteller`.
+
+   ```sql
+   CREATE TABLE Tag05_SK_Hersteller (
+       Hersteller_ID INT AUTO_INCREMENT PRIMARY KEY,
+       Bezeichnung VARCHAR(255) NOT NULL UNIQUE
+   );
+   ```
+
+2. **Jeden Herstellernamen einmal aus den Artikeln übernehmen.**
+
+   ```sql
+   INSERT INTO Tag05_SK_Hersteller (Bezeichnung)
+   SELECT TRIM(Hersteller)
+   FROM Tag05_SK_Artikel
+   GROUP BY TRIM(Hersteller);
+   ```
+
+3. **Die Namen in der Artikeltabelle durch die passenden IDs ersetzen.**
+
+   ```sql
+   UPDATE Tag05_SK_Artikel AS a
+   JOIN Tag05_SK_Hersteller AS h
+       ON h.Bezeichnung = TRIM(a.Hersteller)
+   SET a.Hersteller = h.Hersteller_ID;
+   ```
+
+4. **Spalte umbenennen, in `INT` umwandeln und den Fremdschlüssel setzen.** Beide Seiten der Beziehung verwenden `INT`.
+
+   ```sql
+   ALTER TABLE Tag05_SK_Artikel
+       CHANGE COLUMN Hersteller Hersteller_ID INT NOT NULL,
+       ADD CONSTRAINT fk_tag05_sk_artikel_hersteller
+           FOREIGN KEY (Hersteller_ID)
+           REFERENCES Tag05_SK_Hersteller (Hersteller_ID);
+   ```
+
 ## Ausweichweg bei gesperrtem CSV-Import
 
 Führe Abschnitt **A** aus und prüfe, ob `Tag05_SK_Rohartikel` leer ist. Falls `Tag05_Artikelkatalog` noch fehlt, wähle links `dbp` und importiere den [vorbereiteten Katalog](02-siewertkau-katalog.sql) über **Importieren** mit dem Format **SQL** und dem Zeichensatz `utf-8`. Übernimm aus dieser Fassung im Reiter **SQL** die acht Spalten für das Datenmodell. Die 14 übrigen CSV-Felder bleiben bei diesem Ausweichweg leer.
