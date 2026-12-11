@@ -62,7 +62,7 @@ FROM Tag05_SK_Rohartikel
 GROUP BY TRIM(art_gruppe1);
 ```
 
-Die Artikelzahl kannst du jederzeit mit der Vorschau neu berechnen. Verwende für die komplette Übernahme den Schreibblock in Abschnitt **C** von `START TRANSACTION` bis `COMMIT` in einem SQL-Aufruf. Dort überspringt `INSERT IGNORE` bereits vorhandene Kategorien. Der `JOIN` ordnet den Artikeln die passende `Kategorie_ID` zu. `NOT EXISTS` überspringt bereits vorhandene Artikel.
+Die Artikelzahl kannst du jederzeit mit der Vorschau neu berechnen. Stehen in den Rohdaten noch die Gruppennamen, kannst du für die komplette Übernahme den Schreibblock in Abschnitt **C** von `START TRANSACTION` bis `COMMIT` in einem SQL-Aufruf ausführen. Dort überspringt `INSERT IGNORE` bereits vorhandene Kategorien. Der `JOIN` ordnet den Artikeln die passende `Kategorie_ID` zu. `NOT EXISTS` überspringt bereits vorhandene Artikel.
 
 Die Kontrollabfragen ergeben **101 Kategorien** und **7.542 Artikel**. Bei einer Wiederholung des Schreibblocks kommen **0 Zeilen** hinzu.
 
@@ -90,6 +90,23 @@ ROLLBACK;
 ```
 
 Der Subselect greift auf `r.art_gruppe1` der aktuellen Zeile zu. Bei einer fehlenden Kategorie würde er `NULL` liefern. `ROLLBACK` stellt die ursprünglichen Gruppennamen für weitere Übungen wieder her.
+
+### Artikel aus Rohdaten mit Kategorie-IDs übernehmen
+
+Wenn ihr die Kategorie-IDs bereits per `UPDATE` in `art_gruppe1` gespeichert habt und `Tag05_SK_Artikel` leer ist, verwendet diesen kurzen Import. Die Tabelle legt ihr mit `CREATE TABLE` aus Abschnitt **C** an.
+
+```sql
+INSERT INTO Tag05_SK_Artikel (
+    Artikel_ID, Artikelnummer, Bezeichnung, Hersteller, EAN,
+    Vertriebspreis, Lagerkennzeichen, Kategorie_ID
+)
+SELECT
+    id, art_nr, art_titel, art_hersteller, NULLIF(art_ean, ''),
+    vertrieb_preis, CAST(vertrieb_lager AS DECIMAL(3,2)), art_gruppe1
+FROM Tag05_SK_Rohartikel;
+```
+
+Zur Kontrolle liefert `SELECT COUNT(*) FROM Tag05_SK_Artikel;` **7.542 Artikel**.
 
 ## 3. Preisvergleich und Datenmodell
 
