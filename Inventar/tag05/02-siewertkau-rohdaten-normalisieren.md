@@ -8,7 +8,7 @@ toc: true
 
 # Vom Siewert-Kau-Export zum Artikelstamm
 
-Die IT-Beschaffung erhält 7.542 Artikel als CSV. Du importierst die Datei, leitest aus den wiederholten Warengruppennamen eine Kategorienliste ab und verknüpfst jeden Artikel mit seiner Kategorie. Für drei Artikel übernimmst du Maße aus der Artikelbeschreibung. Zum Schluss prüfst du, wie sich das Modell für Artikel mit mehreren Kategorien erweitern lässt.
+Die IT-Beschaffung erhält 7.542 Artikel als CSV. Du importierst die Datei, leitest aus den wiederholten Warengruppennamen eine Kategorienliste ab und verknüpfst jeden Artikel mit seiner Kategorie. Zum Schluss prüfst du, wie sich das Modell für Artikel mit mehreren Kategorien erweitern lässt.
 
 ## 1. In phpMyAdmin vorbereiten und die CSV importieren
 
@@ -37,12 +37,11 @@ Die Rohimporttabelle hat 22 Textspalten. Im aufbereiteten Modell behandelst du A
 
 ## 2. Kategorien anlegen und Artikel zuordnen
 
-Im Schema `dbp` liegen Rohimport, Kategorien, Artikel und Artikelmaße als eigene Tabellen. Ein Artikel gehört in diesem Modell zu einer Hauptwarengruppe. Der Kategoriename steht einmal in der Kategorientabelle. Die Artikeltabelle speichert dazu den Fremdschlüssel `Kategorie_ID`.
+Im Schema `dbp` liegen Rohimport, Kategorien und Artikel als eigene Tabellen. Ein Artikel gehört in diesem Modell zu einer Hauptwarengruppe. Der Kategoriename steht einmal in der Kategorientabelle. Die Artikeltabelle speichert dazu den Fremdschlüssel `Kategorie_ID`.
 
 ```mermaid
 erDiagram
     KATEGORIE ||--o{ ARTIKEL : enthaelt
-    ARTIKEL ||--o| ARTIKELMASSE : hat
 ```
 
 Lege die beiden Zieltabellen aus Abschnitt **C** an. Zeige dann die Warengruppen und ihre Artikelzahlen an. `TRIM()` entfernt Leerzeichen am Anfang und Ende eines Namens. `GROUP BY` fasst gleiche Namen zusammen. Mit `COUNT(*)` siehst du die Artikelzahl je Gruppe.
@@ -92,34 +91,15 @@ ROLLBACK;
 
 Der Subselect greift auf `r.art_gruppe1` der aktuellen Zeile zu. Bei einer fehlenden Kategorie würde er `NULL` liefern. `ROLLBACK` stellt die ursprünglichen Gruppennamen für weitere Übungen wieder her.
 
-## 3. Höhe, Breite und Tiefe als Zusatzdaten speichern
+## 3. Preisvergleich und Datenmodell
 
-Die CSV enthält Artikelbeschreibungen, in denen einzelne Produkte Maße nennen. Für die Übung wurden drei ausdrücklich als Breite, Tiefe und Höhe in Millimetern gekennzeichnete Angaben ausgewählt. Die übrigen Artikel bekommen zunächst keinen Eintrag in `Tag05_SK_Artikelmasse`.
-
-Mit `INSERT INTO … SELECT` legst du neue Zeilen in `Tag05_SK_Artikelmasse` an. Der `SELECT` in Abschnitt **D** findet anhand der Artikelnummer die passende `Artikel_ID`. Mit `UPDATE` würdest du einen bereits gespeicherten Maßsatz ändern.
-
-| Artikelnummer | Produkt | Breite in mm | Tiefe in mm | Höhe in mm |
-| --- | --- | ---: | ---: | ---: |
-| `15136749` | NZXT RGB & Lüfter Controller | 102 | 38 | 132 |
-| `15139438` | ARCTIC Systemlüfter-Hub | 55,6 | 14,3 | 86,3 |
-| `15162831` | Lindy 38247 Matrixschalter | 216 | 115 | 34 |
-
-1. Prüfe mit Abschnitt **D** die Textstellen zu diesen Artikeln. Vergleiche die Begriffe **Breite**, **Tiefe** und **Höhe** mit den Spalten im `INSERT`. In SQL schreibst du die Dezimalzahlen mit Punkt, beispielsweise `55.6`.
-2. Führe den `INSERT` und die nachfolgende Abfrage `SELECT ROW_COUNT()` gemeinsam aus. Die Maße-Tabelle verwendet `Artikel_ID` zugleich als Primärschlüssel und Fremdschlüssel. So gehört jede Maße-Zeile zu genau einem vorhandenen Artikel und jeder Artikel kann höchstens eine Maße-Zeile haben.
-3. Führe den abschließenden Bericht mit `LEFT JOIN` aus. Bei frischem Bestand gibt es **3 Artikel mit Maßen** und **7.539 ohne Maße-Zeile**. Die Artikel ohne Maße bleiben sichtbar. Ihre Maßspalten erscheinen als `NULL`.
-
-**Frage für die Gruppe:** Reicht ein Maßsatz je Artikel, wenn ihr auch Verpackungsmaße erfassen möchtet? Mit `Massart` könnten mehrere Maßsätze zu einem Artikel gehören. Dann wäre beispielsweise `(Artikel_ID, Massart)` der gemeinsame Schlüssel.
-
-## 4. Das Datenmodell gemeinsam weiterdenken
-
-Führe in Abschnitt **E** den Preisvergleich am aufbereiteten Modell aus. Die Unterabfrage ermittelt über `Kategorie_ID` den Durchschnitt der Kategorie des gerade betrachteten Artikels. Der `JOIN` zeigt im Ergebnis den lesbaren Kategorienamen. Für die Kontrollzahl ersetze die Ausgabespalten durch `COUNT(*)` und lass `ORDER BY` und `LIMIT` weg. Es sind **2.240 Artikel**.
+Führe in Abschnitt **D** den Preisvergleich am aufbereiteten Modell aus. Die Unterabfrage ermittelt über `Kategorie_ID` den Durchschnitt der Kategorie des gerade betrachteten Artikels. Der `JOIN` zeigt im Ergebnis den lesbaren Kategorienamen. Für die Kontrollzahl ersetze die Ausgabespalten durch `COUNT(*)` und lass `ORDER BY` und `LIMIT` weg. Es sind **2.240 Artikel**.
 
 - **Artikel in mehreren Kategorien:** Lege eine Verknüpfungstabelle `Artikel_Kategorie` mit `Artikel_ID` und `Kategorie_ID` an. Beide zusammen bilden den Primärschlüssel. Eine Zeile steht für eine Zuordnung. Wenn alle Zuordnungen über diese Tabelle laufen, entfällt `Kategorie_ID` in `Artikel`.
-- **Maße im Artikel oder in einer Zusatztabelle:** Feste Maße können direkt am Artikel stehen. Die eigene Tabelle bietet sich an, wenn Maße für viele Artikel fehlen oder getrennt gepflegt werden. Eine freie Attributtabelle mit Merkmalen wie „Höhe“, „Farbe“ und „Anschlüsse“ wäre flexibler. Überlegt, wie dort Einheit, Datentyp und gültige Werte geprüft werden könnten.
 
 ## Ausweichweg bei gesperrtem CSV-Import
 
-Führe Abschnitt **A** aus und prüfe, ob `Tag05_SK_Rohartikel` leer ist. Falls `Tag05_Artikelkatalog` noch fehlt, wähle links `dbp` und importiere den [vorbereiteten Katalog](02-siewertkau-katalog.sql) über **Importieren** mit dem Format **SQL** und dem Zeichensatz `utf-8`. Übernimm aus dieser Fassung im Reiter **SQL** die acht Spalten für das Datenmodell. Die 14 übrigen CSV-Felder bleiben bei diesem Ausweichweg leer. Die vollständigen Beschreibungen zu den drei Maßen liest du aus der Originaldatei.
+Führe Abschnitt **A** aus und prüfe, ob `Tag05_SK_Rohartikel` leer ist. Falls `Tag05_Artikelkatalog` noch fehlt, wähle links `dbp` und importiere den [vorbereiteten Katalog](02-siewertkau-katalog.sql) über **Importieren** mit dem Format **SQL** und dem Zeichensatz `utf-8`. Übernimm aus dieser Fassung im Reiter **SQL** die acht Spalten für das Datenmodell. Die 14 übrigen CSV-Felder bleiben bei diesem Ausweichweg leer.
 
 ```sql
 INSERT INTO Tag05_SK_Rohartikel (
@@ -146,4 +126,4 @@ Die SQL-Abfragen können später in HeidiSQL auf einer separaten Windows-MariaDB
 
 - [Original-CSV des Siewert-Kau-Artikelstamms](assets/stamm_siewertkau.csv) und [kommentierte SQL-Anleitung](03-siewertkau-rohdaten-normalisieren.sql).
 - [phpMyAdmin-Dokumentation zum Import](https://docs.phpmyadmin.net/en/latest/import_export.html), [CSV-Parser von phpMyAdmin 5.2.3](https://github.com/phpmyadmin/phpmyadmin/blob/RELEASE_5_2_3/libraries/classes/Plugins/Import/ImportCsv.php) und [Upload-Einstellungen des phpMyAdmin-Containers](https://github.com/phpmyadmin/docker#usage).
-- Der Unterrichtsablauf, das Datenmodell und die SQL-Beispiele wurden mit KI-Unterstützung aufbereitet. Die drei Maßsätze wurden mit den Angaben im CSV-Freitext abgeglichen.
+- Der Unterrichtsablauf, das Datenmodell und die SQL-Beispiele wurden mit KI-Unterstützung aufbereitet.

@@ -10,7 +10,7 @@ toc: true
 
 Für eine IT-Beschaffung soll das Team Auffälligkeiten im Artikelkatalog prüfen. Ihr nehmt Artikel in die Prüfliste auf, wenn ihr Vertriebspreis über dem Durchschnitt ihrer eigenen Warengruppe liegt und das Lagerkennzeichen `1` ist. Im Unterricht entwickelt ihr die Abfrage gemeinsam. Die Prüfliste ist eine Arbeitsgrundlage für die Beschaffung. Ob ein Artikel tatsächlich zu teuer ist, muss das Team fachlich bewerten.
 
-Den direkten Import der Original-CSV und die Übernahme in Kategorien, Artikel und Maße findet ihr im [Praxisblatt zum Rohimport](02-siewertkau-rohdaten-normalisieren.md). Für die folgenden Preisabfragen verwendet ihr den vorbereiteten Katalog `Tag05_Artikelkatalog`.
+Den direkten Import der Original-CSV und die Übernahme in Kategorien und Artikel findet ihr im [Praxisblatt zum Rohimport](02-siewertkau-rohdaten-normalisieren.md). Für die folgenden Preisabfragen verwendet ihr den vorbereiteten Katalog `Tag05_Artikelkatalog`.
 
 ## 1. phpMyAdmin öffnen und den vorbereiteten Katalog laden
 
