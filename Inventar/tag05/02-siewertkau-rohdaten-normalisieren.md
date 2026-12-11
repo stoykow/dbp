@@ -183,9 +183,29 @@ WHERE NOT EXISTS (
 
 Führe danach die Prüfungen und die Aufbereitung ab Abschnitt **B** aus. Die Preisprüfung aus den Folien arbeitet weiterhin mit dem vorbereiteten Katalog in `Tag05_Artikelkatalog`.
 
-## HeidiSQL in der Folgewoche
+## Zusatz: Original-CSV in HeidiSQL importieren
 
-Die SQL-Abfragen können später in HeidiSQL auf einer separaten Windows-MariaDB ausgeführt werden. Dort gehören die Tabellen zur Windows-Instanz. Der Kursstand aus dem Docker-Labor ist nach einem eigenen Import verfügbar. [Handout für die Windows-VM mit MariaDB und HeidiSQL](../../windows-vm/00-anleitung-windows-vm-mariadb-heidisql.md)
+[Windows-VM mit MariaDB und HeidiSQL einrichten](../../windows-vm/00-anleitung-windows-vm-mariadb-heidisql.md)
+
+1. Öffne in der Windows-VM die Sitzung `DBP-Uebung` und wähle `dbp`. Falls die Rohdatentabelle fehlt, führe im Reiter **Abfrage** zuerst Abschnitt **A** aus. [SQL-Skript](03-siewertkau-rohdaten-normalisieren.sql)
+2. Lade die [Original-CSV mit Kopfzeile](https://raw.githubusercontent.com/stoykow/dbp/main/Inventar/tag05/assets/stamm_siewertkau.csv) in den Downloadordner der VM. Prüfe, ob die Zieltabelle leer ist.
+3. Kopiere den folgenden Block in **Abfrage** und drücke **F9**. Passe den Dateipfad an, wenn du die CSV an einem anderen Ort gespeichert hast.
+
+```sql
+LOAD DATA LOCAL INFILE 'C:/Users/Administrator/Downloads/stamm_siewertkau.csv'
+INTO TABLE dbp.tag05_sk_rohartikel
+CHARACTER SET utf8mb4
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
+IGNORE 1 LINES;
+
+SHOW WARNINGS LIMIT 10;
+
+SELECT COUNT(*) AS Artikel
+FROM dbp.tag05_sk_rohartikel;
+```
+
+Der Befehl liest UTF-8 mit Komma als Feldtrenner und überspringt die Kopfzeile. Erwartet sind **7.542 Artikel**. Meldet der Importdialog „Keine Zeilen importiert“, kannst du diesen SQL-Block direkt ausführen und die Meldungen unter `SHOW WARNINGS` prüfen. [MariaDB-Dokumentation zum Dateiimport](https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/inserting-loading-data/load-data-into-tables-or-index/load-data-infile)
 
 ## Quellen und Hilfsmittel
 
