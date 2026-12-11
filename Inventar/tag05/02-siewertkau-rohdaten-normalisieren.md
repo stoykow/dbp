@@ -45,10 +45,27 @@ erDiagram
     ARTIKEL ||--o| ARTIKELMASSE : hat
 ```
 
-1. Kopiere in Abschnitt **C** die Anweisungen zum Anlegen der beiden Zieltabellen und die anschließende Vorschau in den SQL-Reiter. `SELECT DISTINCT` fasst gleiche Gruppennamen in der Ergebnisliste zusammen.
-2. Lies den Schreibblock in Abschnitt **C**. Die Unterabfrage in `NOT EXISTS` prüft beim `INSERT INTO … SELECT`, ob der aktuelle Kategoriename bereits in der Zieltabelle steht. Der anschließende `JOIN` findet für jeden Artikel die passende `Kategorie_ID`. Eine weitere Unterabfrage prüft die Artikel-ID in der Artikeltabelle.
-3. Sende den gesamten Schreibblock von `START TRANSACTION` bis `COMMIT` mit einem einzigen Klick ab. So laufen beide Schreibvorgänge und ihre Kontrollabfragen in derselben MariaDB-Sitzung. `COMMIT` speichert die Änderungen.
-4. Führe die Kontrollabfragen nach dem Schreibblock aus. Bei leeren Zieltabellen entstehen **101 Kategorien** und **7.542 Artikel**. Ein zweiter Lauf mit denselben Rohdaten fügt jeweils **0 Zeilen** hinzu. Der Primärschlüssel und die Eindeutigkeitsregeln sichern diese Struktur zusätzlich ab.
+Lege die beiden Zieltabellen aus Abschnitt **C** an. Zeige dann die Warengruppen und ihre Artikelzahlen an. `TRIM()` entfernt Leerzeichen am Anfang und Ende eines Namens. `GROUP BY` fasst gleiche Namen zusammen. Mit `COUNT(*)` siehst du die Artikelzahl je Gruppe.
+
+```sql
+SELECT TRIM(art_gruppe1) AS Bezeichnung, COUNT(*) AS Anzahl
+FROM Tag05_SK_Rohartikel
+GROUP BY TRIM(art_gruppe1)
+ORDER BY Anzahl DESC;
+```
+
+In die leere Kategorientabelle übernimmst du anschließend nur die Namen:
+
+```sql
+INSERT INTO Tag05_SK_Kategorie (Bezeichnung)
+SELECT TRIM(art_gruppe1)
+FROM Tag05_SK_Rohartikel
+GROUP BY TRIM(art_gruppe1);
+```
+
+Die Artikelzahl kannst du jederzeit mit der Vorschau neu berechnen. Verwende für die komplette Übernahme den Schreibblock in Abschnitt **C** von `START TRANSACTION` bis `COMMIT` in einem SQL-Aufruf. Dort überspringt `INSERT IGNORE` bereits vorhandene Kategorien. Der `JOIN` ordnet den Artikeln die passende `Kategorie_ID` zu. `NOT EXISTS` überspringt bereits vorhandene Artikel.
+
+Die Kontrollabfragen ergeben **101 Kategorien** und **7.542 Artikel**. Bei einer Wiederholung des Schreibblocks kommen **0 Zeilen** hinzu.
 
 **Frage für die Gruppe:** Was muss sich ändern, wenn die Kategorie „HDD 2,5“ umbenannt wird? Weil die Artikel auf die Kategorie-ID verweisen, genügt eine Änderung am Kategorienamen.
 

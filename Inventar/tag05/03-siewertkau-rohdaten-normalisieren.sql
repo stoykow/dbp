@@ -91,28 +91,23 @@ CREATE TABLE IF NOT EXISTS Tag05_SK_Artikel (
     CHECK (Lagerkennzeichen IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Erst lesen: DISTINCT reduziert wiederholte Kategorien auf je eine Zeile.
-SELECT DISTINCT TRIM(art_gruppe1) AS Bezeichnung
+-- TRIM entfernt Leerzeichen am Anfang und Ende des Warengruppennamens.
+-- GROUP BY fasst gleiche Namen zusammen. COUNT(*) zählt die Artikel je Gruppe.
+SELECT TRIM(art_gruppe1) AS Bezeichnung, COUNT(*) AS Anzahl
 FROM Tag05_SK_Rohartikel
-WHERE NULLIF(NULLIF(TRIM(art_gruppe1), ''), 'NULL') IS NOT NULL
-ORDER BY Bezeichnung;
+GROUP BY TRIM(art_gruppe1)
+ORDER BY Anzahl DESC;
 
 -- Sende in phpMyAdmin alles von START TRANSACTION bis COMMIT gemeinsam ab.
 -- Die Transaktion bündelt die beiden Schreibschritte in derselben Sitzung.
 START TRANSACTION;
 
--- NOT EXISTS prüft für jede Quellkategorie, ob sie in der Zieltabelle fehlt.
-INSERT INTO Tag05_SK_Kategorie (Bezeichnung)
-SELECT q.Bezeichnung
-FROM (
-    SELECT DISTINCT TRIM(art_gruppe1) AS Bezeichnung
-    FROM Tag05_SK_Rohartikel
-    WHERE NULLIF(NULLIF(TRIM(art_gruppe1), ''), 'NULL') IS NOT NULL
-) AS q
-WHERE NOT EXISTS (
-    SELECT 1 FROM Tag05_SK_Kategorie AS k
-    WHERE k.Bezeichnung = q.Bezeichnung
-);
+-- Übernimmt je Gruppe den Namen. IGNORE überspringt bereits vorhandene Namen.
+INSERT IGNORE INTO Tag05_SK_Kategorie (Bezeichnung)
+SELECT TRIM(art_gruppe1)
+FROM Tag05_SK_Rohartikel
+WHERE TRIM(art_gruppe1) NOT IN ('', 'NULL')
+GROUP BY TRIM(art_gruppe1);
 
 -- Erste Übernahme: 101 neue Kategorien. Wiederholung: 0.
 SELECT ROW_COUNT() AS Neue_Kategorien;
