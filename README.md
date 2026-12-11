@@ -35,9 +35,15 @@ Für die relationale SQL-Praxis kannst du auch [MariaDB und HeidiSQL in einer Wi
 - Vormittagspraxis zum Adressbestand als [Markdown](Inventar/tag04/02-vormittag-adressen/00-vormittagspraxis-adressen-joins.md), [Word](Inventar/tag04/02-vormittag-adressen/00-vormittagspraxis-adressen-joins.docx) und [PDF](Inventar/tag04/02-vormittag-adressen/00-vormittagspraxis-adressen-joins.pdf)
 - [SQL-Startbestand für die Adressübungen](Inventar/tag04/02-vormittag-adressen/01-adressen-startbestand.sql)
 
+## Tag 05 · Unterabfragen mit Siewert-Kau
+
+- [Übersicht mit Praxisblättern und Dateien](Inventar/tag05/README.md)
+- [CSV-Import und Datenaufbereitung in phpMyAdmin](Inventar/tag05/02-siewertkau-rohdaten-normalisieren.md)
+- [Komprimierte CSV für den Import](Inventar/tag05/assets/stamm_siewertkau-ohne-kopfzeile.csv.gz)
+
 Weitere Aufgaben erscheinen zum jeweiligen Unterrichtstag.
 
-Die Übungen sind für das eigene oder bereitgestellte Unterrichtslabor gedacht. Bei einem zugewiesenen Port oder Hostnamen gilt die Adresse aus dem Kurs. Verwende für die Übungen fiktive Daten.
+Die Übungen sind für das eigene oder bereitgestellte Unterrichtslabor gedacht. Bei einem zugewiesenen Port oder Hostnamen gilt die Adresse aus dem Kurs. Verwende für eigene Eingaben fiktive Daten.
 
 ## Quellen und Hilfsmittel
 
